@@ -805,23 +805,23 @@ requestAnimationFrame(frame);
 /* ── offline: a service worker keeps what was seen; installed on a home screen or in the Dock, the whole shelf is fetched once ── */
 const CACHE = "plativky-1";
 if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
-async function keepAll() {
+async function keepAll(all) {
   if (!window.caches) return;
   const want = ["./", "data.js", "facts.js", "manifest.webmanifest", "icon-180.png", "icon-192.png", "icon-512.png"];
-  for (const r of R) { if (r.cover && !r.cover.startsWith("http")) want.push(r.cover); for (const L of ["A", "B"]) for (const m of r.sides[L]) want.push(m.url); }
+  if (all) for (const r of R) { if (r.cover && !r.cover.startsWith("http")) want.push(r.cover); for (const L of ["A", "B"]) for (const m of r.sides[L]) want.push(m.url); }
   const cache = await caches.open(CACHE), have = new Set((await cache.keys()).map(q => q.url));
   const todo = want.map(u => new URL(u, location.href).href).filter(u => !have.has(u)), total = want.length;
   let done = total - todo.length, failed = 0;
-  const say = () => { offline = done >= total ? " · офлайн ✓" : ` · офлайн ${Math.floor(done / total * 100)}%`; $("#sub").textContent = subText + offline; };
+  const say = () => { if (!all) return; offline = done >= total ? " · офлайн ✓" : ` · офлайн ${Math.floor(done / total * 100)}%`; $("#sub").textContent = subText + offline; };
   say(); if (!todo.length) return;
   navigator.storage?.persist?.().catch(() => {});
   const worker = async () => { for (let u; (u = todo.pop());) {
     try { const res = await fetch(u, { cache: "no-cache" }); if (res.status === 200) { await cache.put(u, res); done++; } else failed++; } catch (e) { failed++; }
     say(); } };
   await Promise.all([worker(), worker(), worker()]);
-  if (failed) setTimeout(keepAll, 60000);
+  if (failed) setTimeout(() => keepAll(all), 60000);
 }
-if (location.protocol === "https:" && (navigator.standalone || matchMedia("(display-mode: standalone)").matches)) setTimeout(keepAll, 2500);
+if (location.protocol === "https:") setTimeout(() => keepAll(navigator.standalone || matchMedia("(display-mode: standalone)").matches), 2500);
 </script>
 </body>
 </html>
