@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#0c0a09">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Платівки</title>
+<style>
+@property --amb { syntax: "<color>"; inherits: true; initial-value: #3a2a1c; }
+:root {
+  --S: 300px; --bg: #0c0a09; --paper: #ece3cf; --ink: #f3ece0; --dim: #a69c90;
+  --serif: ui-serif, "New York", "Iowan Old Style", Palatino, Georgia, serif;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --label: #c0392b; --gx: 30%;
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { height: 100%; margin: 0; overflow: hidden; overscroll-behavior: none; }
+body {
+  background:
+    radial-gradient(130% 75% at 50% -5%, color-mix(in oklab, var(--amb) 62%, var(--bg)) 0%, var(--bg) 72%),
+    var(--bg);
+  color: var(--ink); font-family: var(--serif);
+  transition: --amb 1s ease; user-select: none; -webkit-user-select: none; touch-action: none;
+}
+body.open { background:
+    radial-gradient(90% 60% at 30% 30%, color-mix(in oklab, var(--amb) 70%, var(--bg)) 0%, #0000 70%),
+    radial-gradient(80% 60% at 90% 100%, color-mix(in oklab, var(--amb) 38%, var(--bg)) 0%, #0000 70%), var(--bg); }
+body::after { /* film grain */
+  content: ""; position: fixed; inset: 0; pointer-events: none; opacity: .07; z-index: 50;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+  mix-blend-mode: overlay;
+}
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+
+/* ───────── liquid glass ───────── */
+.glass { position: relative; isolation: isolate;
+  background: linear-gradient(135deg, #ffffff2b 0%, #ffffff0d 42%, #ffffff1c 100%);
+  -webkit-backdrop-filter: blur(18px) saturate(190%) brightness(1.08);
+  backdrop-filter: blur(18px) saturate(190%) brightness(1.08);
+  border: 1px solid #ffffff30;
+  box-shadow: inset 0 1px 0 #ffffff80, inset 0 -1px 0 #ffffff24, inset 1.5px 0 0 #ffffff1f, inset -1.5px 0 0 #ffffff14,
+    inset 0 0 24px #ffffff14, 0 14px 44px #00000070, 0 2px 6px #00000040; }
+.glass::before { /* specular streak that follows the finger */ content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: -1;
+  background: radial-gradient(90% 70% at var(--gx) -20%, #ffffff55, #fff0 62%), radial-gradient(70% 50% at calc(100% - var(--gx)) 125%, #ffffff26, #fff0 60%);
+  mix-blend-mode: screen; }
+.glass.deep { background: linear-gradient(135deg, #ffffff26 0%, #ffffff08 45%, #ffffff17 100%), #14100c5c;
+  -webkit-backdrop-filter: blur(22px) saturate(180%) brightness(.82); backdrop-filter: blur(22px) saturate(180%) brightness(.82); }
+.lens .glass.deep { -webkit-backdrop-filter: url(#lens) blur(12px) saturate(180%) brightness(.82); backdrop-filter: url(#lens) blur(12px) saturate(180%) brightness(.82); }
+
+/* ───────── browse ───────── */
+#browse { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center;
+  padding: max(14px, env(safe-area-inset-top)) 0 max(10px, env(safe-area-inset-bottom));
+  transition: opacity .5s, transform .6s cubic-bezier(.2,.7,.2,1), filter .5s; }
+body.open #browse { opacity: 0; transform: scale(.94); filter: blur(6px); pointer-events: none; }
+header { text-align: center; line-height: 1.15; flex: none; }
+header h1 { margin: 0; font-size: 15px; font-weight: 600; letter-spacing: .34em; text-transform: uppercase; padding-left: .34em; }
+header p { margin: 4px 0 0; font: 11px var(--mono); color: var(--dim); letter-spacing: .06em; }
+
+#crate { position: relative; flex: 1 1 auto; width: 100%; min-height: 0;
+  perspective: 1100px; perspective-origin: 50% 8%; cursor: grab; }
+#crate:active { cursor: grabbing; }
+.sleeve { position: absolute; left: 50%; bottom: 6%; width: var(--S); height: var(--S);
+  margin-left: calc(var(--S) / -2); transform-origin: 50% 100%; will-change: transform, opacity;
+  container-type: inline-size; }
+.tab { position: absolute; top: calc(var(--S) * -.062); height: calc(var(--S) * .07); width: 21%;
+  background: var(--paper); color: #2a241c; border-radius: 4px 4px 0 0;
+  font: 600 calc(var(--S) * .034) var(--mono); letter-spacing: .04em;
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: inset 0 1px 0 #fff8, inset 0 -6px 8px -6px #0005; }
+.face { position: absolute; inset: 0; overflow: hidden; border-radius: 2px; background: #222;
+  box-shadow: 0 1px 0 #ffffff26 inset, 0 24px 40px -12px #000c, 0 2px 6px #0008; }
+.face img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .5s; z-index: 2; }
+.face img.ok { opacity: 1; }
+.face::after { /* cardboard light */ content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 3;
+  background: linear-gradient(115deg, #ffffff24 0%, #fff0 30%, #0000 65%, #00000038 100%);
+  box-shadow: inset 0 0 0 1px #00000030, inset 2px 0 3px #ffffff18; }
+.shade { position: absolute; inset: 0; background: #070504; opacity: 0; pointer-events: none; border-radius: 2px; }
+#peek i { position: absolute; inset: 3%; border-radius: 50%; box-shadow: 0 10px 24px #000a;
+  background: radial-gradient(circle closest-side, #0c0a09 0 2.3%, var(--label) 2.8% 33%, #0000 33.5%),
+    repeating-radial-gradient(circle closest-side, #0a0a0b 0 1.3%, #18181a 1.3% 1.7%); }
+
+/* generated sleeves for records that have no cover online */
+.gen { position: absolute; inset: 0; padding: 7cqw; display: flex; flex-direction: column;
+  background: var(--g-bg); color: var(--g-ink); overflow: hidden; }
+.g-top, .g-foot { display: flex; justify-content: space-between; font: 600 3.1cqw var(--mono);
+  letter-spacing: .14em; text-transform: uppercase; position: relative; z-index: 1; }
+.g-top { border-bottom: .5cqw solid currentColor; padding-bottom: 2.4cqw; }
+.g-artist { margin-top: auto; font-weight: 700; line-height: .95; letter-spacing: -.02em;
+  position: relative; z-index: 1; text-wrap: balance; overflow-wrap: anywhere; }
+.g-album { font-style: italic; font-size: 4.6cqw; line-height: 1.2; margin: 2.6cqw 0 5cqw;
+  position: relative; z-index: 1; opacity: .9; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.g-shape { position: absolute; }
+.v0 .g-shape { width: 78cqw; height: 78cqw; border-radius: 50%; right: -22cqw; top: 6cqw; background: var(--g-acc); }
+.v1 .g-shape { left: 0; right: 0; top: 20cqw; height: 30cqw;
+  background: repeating-linear-gradient(var(--g-acc) 0 6cqw, #0000 6cqw 10cqw); }
+.v2 .g-shape { width: 64cqw; height: 64cqw; border-radius: 50%; left: -14cqw; top: 14cqw;
+  background: repeating-radial-gradient(circle, var(--g-acc) 0 2.2cqw, #0000 2.2cqw 4.6cqw); }
+.fam-jazz      { --g-bg: #16324f; --g-ink: #f1e6d0; --g-acc: #e8823a; }
+.fam-rock      { --g-bg: #171514; --g-ink: #efe9df; --g-acc: #d93a2b; }
+.fam-pop       { --g-bg: #f0d9c4; --g-ink: #1d1b1a; --g-acc: #e2476b; }
+.fam-soul      { --g-bg: #3b1f4a; --g-ink: #f6e3c5; --g-acc: #f29b30; }
+.fam-chanson   { --g-bg: #6d1f2a; --g-ink: #f3e4d3; --g-acc: #d9a95a; }
+.fam-classical { --g-bg: #efc02f; --g-ink: #1a1a1a; --g-acc: #fff6d8; }
+.fam-roots     { --g-bg: #d8c7a3; --g-ink: #2b2118; --g-acc: #9a3b22; }
+.fam-electro   { --g-bg: #0f3d3e; --g-ink: #e6f2ee; --g-acc: #58cfae; }
+.fam-rap       { --g-bg: #2a2c2f; --g-ink: #e9ece8; --g-acc: #b9e22e; }
+
+#info { flex: none; text-align: center; padding: 6px 24px 0; width: 100%; max-width: 560px; min-height: 126px; }
+#info .no { font: 600 11px var(--mono); letter-spacing: .2em; color: var(--dim); }
+#info h2 { margin: 6px 0 2px; font-size: clamp(21px, 5.6vw, 30px); font-weight: 700; line-height: 1.08; letter-spacing: -.01em; text-wrap: balance; }
+#info .al { font-style: italic; font-size: 15px; color: #d8cfc2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#info .meta { margin-top: 6px; font: 11px var(--mono); color: var(--dim); letter-spacing: .08em; }
+#info .tip { margin-top: 9px; font: 10px var(--mono); letter-spacing: .1em; color: #ffffff59; text-transform: uppercase; }
+
+#ruler { flex: none; width: min(92vw, 620px); height: 34px; display: flex; align-items: flex-end; gap: 1px; cursor: ew-resize; padding-top: 10px; }
+#ruler i { flex: 1; height: 8px; background: #ffffff2e; border-radius: 1px; transition: height .25s, background .25s; pointer-events: none; }
+#ruler i.five { height: 13px; }
+#ruler i.on { height: 22px; background: var(--paper); }
+#chips { flex: none; display: flex; gap: 6px; padding: 10px 14px 4px; max-width: 100vw; overflow-x: auto; scrollbar-width: none; touch-action: pan-x; }
+#chips::-webkit-scrollbar { display: none; }
+#chips button { font: 11px var(--mono); letter-spacing: .08em; text-transform: uppercase; white-space: nowrap;
+  padding: 8px 12px; border-radius: 99px; color: #e6ddd0; transition: background .25s, color .25s; box-shadow: inset 0 1px 0 #ffffff66, inset 0 0 14px #ffffff10; }
+#chips button.on { background: #f3ecdfe6; color: #1b1712; }
+
+/* ───────── deck: the record takes the screen, the sleeve is put aside ───────── */
+#deck { position: fixed; inset: 0; opacity: 0; pointer-events: none; transition: opacity .45s; overflow: hidden; }
+body.open #deck { opacity: 1; pointer-events: auto; }
+#dsleeve { position: absolute; left: calc(var(--scx) - var(--ss) / 2); top: calc(var(--scy) - var(--ss) / 2); width: var(--ss); height: var(--ss);
+  z-index: 1; container-type: inline-size; transform: rotate(-36deg); transition: transform .8s cubic-bezier(.2,.75,.2,1);
+  filter: drop-shadow(-10px 22px 22px #000c); }
+#deck.flying #dsleeve { z-index: 3; }
+#discwrap { position: absolute; left: calc(var(--dcx) - var(--dd) / 2); top: calc(var(--dcy) - var(--dd) / 2); width: var(--dd); height: var(--dd);
+  z-index: 2; perspective: 1500px; transition: transform .8s cubic-bezier(.2,.75,.2,1); touch-action: none; }
+#disc { position: relative; width: 100%; height: 100%; filter: drop-shadow(0 22px 30px #000b); --lab: var(--label); }
+#disc.b { --lab: color-mix(in oklab, var(--label) 72%, #1a1410); }
+#disc svg, #armsvg { width: 100%; height: 100%; overflow: visible; display: block; }
+#sheen { position: absolute; inset: 0; border-radius: 50%; pointer-events: none; mix-blend-mode: screen;
+  background: conic-gradient(from 25deg, #fff0 0 6%, #ffffff2b 11%, #fff0 17% 56%, #ffffff20 61%, #fff0 67%);
+  -webkit-mask: radial-gradient(circle, #0000 34%, #000 35%); mask: radial-gradient(circle, #0000 34%, #000 35%); }
+.band { fill: none; stroke: transparent; pointer-events: stroke; cursor: pointer; transition: stroke .4s; }
+.band.on { stroke: color-mix(in oklab, var(--label) 30%, transparent); }
+#armsvg { position: absolute; left: calc(var(--dcx) - var(--dd) / 2); top: calc(var(--dcy) - var(--dd) / 2); width: var(--dd); height: var(--dd);
+  z-index: 4; pointer-events: none; filter: drop-shadow(-7px 12px 7px #000b); }
+
+#back { position: absolute; left: 14px; top: max(14px, env(safe-area-inset-top)); z-index: 6; border-radius: 99px;
+  font: 11px var(--mono); letter-spacing: .14em; text-transform: uppercase; color: #efe7da; padding: 11px 15px; }
+#panel { position: absolute; z-index: 5; border-radius: 30px; padding: 18px 18px 16px;
+  left: var(--pl); width: var(--pw); bottom: var(--pb); top: var(--pt); transform: var(--ptf, none); }
+#panel .head { display: flex; align-items: center; gap: 14px; }
+#panel .ttl { flex: 1; min-width: 0; }
+#panel .no { font: 600 11px var(--mono); letter-spacing: .2em; color: #d8cfc2; }
+#panel h2 { margin: 5px 0 2px; font-size: clamp(22px, 5.6vw, 32px); line-height: 1.04; font-weight: 700; letter-spacing: -.015em; text-wrap: balance; }
+#panel .al { font-style: italic; font-size: 15px; color: #e6ddd0; }
+#panel .meta { margin-top: 5px; font: 11px var(--mono); color: #cfc5b8; letter-spacing: .06em; }
+#playbtn { flex: none; width: 72px; height: 72px; border-radius: 50%; display: grid; place-items: center; transition: transform .2s;
+  background: linear-gradient(135deg, color-mix(in oklab, var(--label) 55%, #ffffff40), color-mix(in oklab, var(--label) 30%, #ffffff14)); }
+#playbtn:active { transform: scale(.92); }
+#playbtn svg { width: 30px; height: 30px; fill: #fff; filter: drop-shadow(0 1px 2px #0006); }
+#playbtn .pa, #playbtn.on .pl { display: none; }
+#playbtn.on .pa { display: block; }
+#seg { display: flex; margin-top: 14px; padding: 3px; border-radius: 99px; background: #00000038; box-shadow: inset 0 1px 3px #0007, 0 1px 0 #ffffff1c; }
+#seg button { flex: 1; padding: 9px 4px; border-radius: 99px; font: 600 11px var(--mono); letter-spacing: .14em; text-transform: uppercase; color: #d3c9bc; transition: background .3s, color .3s, box-shadow .3s; }
+#seg button.on { background: linear-gradient(#ffffff59, #ffffff24); color: #fff; box-shadow: inset 0 1px 0 #ffffff99, inset 0 -1px 0 #ffffff26, 0 3px 10px #0006; }
+#moments { list-style: none; margin: 8px 0 0; padding: 0; }
+#moments li { position: relative; display: flex; align-items: baseline; gap: 12px; padding: 11px 4px; border-bottom: 1px solid #ffffff26; cursor: pointer; }
+#moments li b { font: 600 11px var(--mono); color: #cfc5b8; width: 22px; flex: none; }
+#moments li span { flex: 1; min-width: 0; font-size: 17px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #e9e1d4; transition: color .3s; }
+#moments li small { font: 10px var(--mono); color: #cfc5b8; letter-spacing: .06em; max-width: 42%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#moments li.on span, #moments li.on b { color: #fff; }
+#moments li.none { cursor: default; } #moments li.none span { font-style: italic; font-size: 15px; white-space: normal; }
+#moments li::after { content: ""; position: absolute; left: 0; bottom: -1px; height: 1.5px; width: calc(var(--p, 0) * 100%); background: #fff; }
+#hint { margin: 10px 2px 0; font: 10.5px/1.5 var(--mono); color: #cfc5b8; letter-spacing: .03em; }
+#fact { margin: 12px 0 0; padding: 12px 14px; border-radius: 18px; background: #00000030; box-shadow: inset 0 1px 3px #0006, 0 1px 0 #ffffff1a; }
+#fact b { display: block; font: 600 10px var(--mono); letter-spacing: .2em; text-transform: uppercase; color: #cfc5b8; margin-bottom: 5px; }
+#fact span { font-size: 15.5px; line-height: 1.38; color: #f3ece0; text-wrap: pretty; }
+#fact:empty, #fact.none { display: none; }
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <filter id="lens" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency=".007 .011" numOctaves="2" seed="7" result="n"/>
+    <feGaussianBlur in="n" stdDeviation="3" result="nb"/>
+    <feDisplacementMap in="SourceGraphic" in2="nb" scale="20" xChannelSelector="R" yChannelSelector="G"/>
+  </filter>
+</svg>
+
+<section id="browse">
+  <header><h1>Платівки</h1><p id="sub"></p></header>
+  <div id="crate"></div>
+  <div id="info"><div class="no"></div><h2></h2><div class="al"></div><div class="meta"></div><div class="tip">потягни платівку вправо →</div></div>
+  <div id="ruler"></div>
+  <div id="chips"></div>
+</section>
+
+<section id="deck">
+  <div id="dsleeve"></div>
+  <div id="discwrap"><div id="disc">
+    <svg viewBox="-100 -100 200 200">
+      <circle r="100" fill="#0a0a0b"/>
+      <g id="grooves"></g>
+      <g id="bands"></g>
+      <g id="spin">
+        <circle r="33" fill="var(--lab)"/>
+        <circle r="33" fill="none" stroke="#0003" stroke-width="1.2"/>
+        <circle r="13" fill="none" stroke="#0002" stroke-width=".5"/>
+        <path id="arcA" d="M -26 0 A 26 26 0 0 1 26 0" fill="none"/>
+        <path id="arcB" d="M -24 0 A 24 24 0 0 0 24 0" fill="none"/>
+        <text font-family="ui-monospace,Menlo,monospace" font-size="5" font-weight="700" letter-spacing=".6" fill="#000c" text-anchor="middle"><textPath href="#arcA" startOffset="50%" id="lblA"></textPath></text>
+        <text font-family="ui-monospace,Menlo,monospace" font-size="3.5" letter-spacing=".5" fill="#000a" text-anchor="middle" dominant-baseline="hanging"><textPath href="#arcB" startOffset="50%" id="lblB"></textPath></text>
+        <text id="lblSide" x="-17" y="4.2" font-family="ui-serif,Georgia,serif" font-size="12" font-weight="700" fill="#000b" text-anchor="middle">A</text>
+        <text x="17" y="2.6" font-family="ui-monospace,Menlo,monospace" font-size="3.4" fill="#0009" text-anchor="middle">33⅓</text>
+        <circle r="2.3" fill="#0c0a09"/>
+      </g>
+    </svg>
+    <div id="sheen"></div>
+  </div></div>
+  <svg id="armsvg" viewBox="-100 -100 200 200">
+    <defs>
+      <linearGradient id="brass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6dc98"/><stop offset=".55" stop-color="#b08838"/><stop offset="1" stop-color="#6b4c18"/></linearGradient>
+      <linearGradient id="nickel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fdfaf2"/><stop offset=".45" stop-color="#cfc8ba"/><stop offset="1" stop-color="#7d766a"/></linearGradient>
+      <linearGradient id="ivory" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fbf4e2"/><stop offset="1" stop-color="#d9cdb0"/></linearGradient>
+    </defs>
+    <g id="arm">
+      <rect x="-60" y="-3" width="182" height="6" rx="3" fill="url(#nickel)"/>
+      <rect x="-60" y="-2.1" width="180" height="1" fill="#ffffff8c"/>
+      <rect x="116" y="-4.6" width="11" height="9.2" rx="1.6" fill="url(#brass)"/>
+      <rect x="119.3" y="-4.6" width="1" height="9.2" fill="#0004"/><rect x="122.6" y="-4.6" width="1" height="9.2" fill="#0004"/>
+      <g transform="translate(126 0) rotate(20)">
+        <rect x="9" y="-9.5" width="24" height="19" rx="2" fill="#221d19"/>
+        <path d="M0 -3.4 L4 -8 H31 L37 -3 V8 H4 L0 3.4 Z" fill="url(#ivory)" stroke="#3a332a" stroke-width=".6"/>
+        <path d="M8 -8 V8 M12 -8 V8" stroke="#3a332a" stroke-width=".4" opacity=".5"/>
+        <circle cx="18" cy="0" r="1.9" fill="url(#brass)" stroke="#3a332a" stroke-width=".4"/><path d="M16.6 0 h2.8" stroke="#3a332a" stroke-width=".5"/>
+        <circle cx="30" cy="0" r="1.9" fill="url(#brass)" stroke="#3a332a" stroke-width=".4"/><path d="M28.6 0 h2.8" stroke="#3a332a" stroke-width=".5"/>
+        <path d="M33 -8 L44 -19 q2 -2 4.5 -.8" fill="none" stroke="url(#brass)" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M0 -1.4 h-5 M0 1.4 h-5" stroke="#b33a2c" stroke-width=".8"/>
+      </g>
+    </g>
+  </svg>
+  <button id="back" class="glass">← до ящика</button>
+  <div id="panel" class="glass deep">
+    <div class="head">
+      <div class="ttl"><div class="no"></div><h2></h2><div class="al"></div><div class="meta"></div></div>
+      <button id="playbtn" class="glass" aria-label="Грати"><svg viewBox="0 0 24 24"><path class="pl" d="M8 5v14l11-7z"/><path class="pa" d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg></button>
+    </div>
+    <div id="seg"><button data-s="A">Сторона A</button><button data-s="B">Сторона B</button></div>
+    <ol id="moments"></ol>
+    <div id="fact"><b>Історія</b><span></span></div>
+    <p id="hint"></p>
+  </div>
+</section>
+
+<script src="data.js"></script>
+<script src="facts.js"></script>
+<script>
+"use strict";
+const R = window.RECORDS || [];
+const $ = s => document.querySelector(s);
+const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
+const NS = "http://www.w3.org/2000/svg";
+const pad = n => String(n).padStart(2, "0");
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+if (window.chrome) document.documentElement.classList.add("lens");     // refraction through an SVG filter: Chromium only
+addEventListener("pointermove", e => document.documentElement.style.setProperty("--gx", (e.clientX / innerWidth * 100).toFixed(1) + "%"), { passive: true });
+
+/* ── genre families ── */
+const FAMS = [
+  ["classical", /classical|opera/], ["chanson", /chanson/], ["rap", /rap|hip/],
+  ["rock", /rock/], ["soul", /soul|funk|disco|r&b/], ["jazz", /jazz|swing/],
+  ["roots", /blues|gospel|country|folk/], ["electro", /electro/], ["pop", /./],
+];
+const famOf = g => { const first = g.toLowerCase().split("/")[0]; return FAMS.find(f => f[1].test(first))[0]; };
+const FAM_COLOR = { jazz: "#e8823a", rock: "#d93a2b", pop: "#e2476b", soul: "#f29b30", chanson: "#b5333f",
+  classical: "#efc02f", roots: "#9a3b22", electro: "#58cfae", rap: "#b9e22e" };
+const CHIPS = [["all", "Усі"], ["jazz", "Jazz"], ["rock", "Rock"], ["pop", "Pop"], ["soul", "Soul · Disco"], ["chanson", "Chanson"], ["other", "Інше"]];
+const MAIN = new Set(["jazz", "rock", "pop", "soul", "chanson"]);
+R.forEach(r => { r.fam = famOf(r.genre); r.color = FAM_COLOR[r.fam];
+  if (!r.sides) { const m = r.moments || [], h = Math.ceil(m.length / 2); r.sides = { A: m.slice(0, h), B: m.slice(h) }; r.real = !!r.exact; } });
+
+/* ── a sleeve face: generated typography underneath, real cover on top if there is one ── */
+function face(r) {
+  const f = el("div", `face fam-${r.fam} v${r.n % 3}`);
+  const g = el("div", "gen");
+  const top = el("div", "g-top"); top.append(el("span", "", "№ " + pad(r.n)), el("span", "", r.genre.split("/")[0].trim()));
+  const a = el("div", "g-artist", r.artist);
+  const L = r.artist.length; a.style.fontSize = (L <= 10 ? 17 : L <= 18 ? 13 : L <= 30 ? 10 : 7.4) + "cqw";
+  const foot = el("div", "g-foot"); foot.append(el("span", "", r.year || "33⅓"), el("span", "", r.country));
+  g.append(el("div", "g-shape"), top, a, el("div", "g-album", r.album === r.artist ? "" : r.album), foot);
+  f.append(g);
+  const img = new Image(); img.alt = ""; img.draggable = false; f.append(img);
+  const tries = [`covers/${r.n}.jpg`]; if (r.cover) tries.push(r.cover);
+  f.load = () => { f.load = () => {}; next(); };
+  function next() {
+    const src = tries.shift(); if (!src) return;
+    if (src.startsWith("http")) img.crossOrigin = "anonymous";
+    img.onerror = next;
+    img.onload = () => { img.classList.add("ok"); tint(r, img); };
+    img.src = src;
+  }
+  return f;
+}
+function tint(r, img) {
+  try {
+    const c = document.createElement("canvas"); c.width = c.height = 12;
+    const x = c.getContext("2d"); x.drawImage(img, 0, 0, 12, 12);
+    const d = x.getImageData(0, 0, 12, 12).data; let best = null, bs = -1;
+    for (let i = 0; i < d.length; i += 4) {           // most vivid pixel, softened
+      const mx = Math.max(d[i], d[i+1], d[i+2]), mn = Math.min(d[i], d[i+1], d[i+2]);
+      const s = (mx - mn) * (mx > 60 ? 1 : .3);
+      if (s > bs) { bs = s; best = [d[i], d[i+1], d[i+2]]; }
+    }
+    const k = Math.max(...best) < 110 ? 110 / Math.max(1, Math.max(...best)) : 1;
+    r.color = `rgb(${best.map(v => Math.min(255, Math.round(v * k))).join(",")})`;
+    if (R[list[Math.round(pos)]] === r || openRec === r) paint(r);
+  } catch (e) { /* opened as a local file: keep the family colour */ }
+}
+function paint(r) {
+  document.body.style.setProperty("--amb", r.color);
+  document.body.style.setProperty("--label", r.color);
+}
+
+/* ── crate ── */
+const crate = $("#crate"), nodes = [];
+R.forEach((r, i) => {
+  const s = el("div", "sleeve"); s.style.display = "none";
+  const tab = el("div", "tab", "№ " + pad(r.n)); tab.style.left = (3 + (i % 4) * 24.5) + "%";
+  const f = face(r), sh = el("div", "shade");
+  s.append(tab, f, sh); s.face = f; s.shade = sh; s.idx = i;
+  crate.append(s); nodes.push(s);
+});
+let list = R.map((_, i) => i), pos = 0, target = 0, shown = -1, dirty = true, S = 300;
+let pull = 0, pullTo = 0;                       // how far the record is drawn out of the front sleeve, 0…1
+const peek = el("div", "sleeve"); peek.id = "peek"; peek.style.display = "none"; peek.append(el("i")); crate.append(peek);
+
+function size() {
+  const w = innerWidth, h = innerHeight, st = document.documentElement.style, land = w / h > 1.1;
+  S = Math.max(150, Math.round(Math.min(w * .8, crate.clientHeight * .56, 440)));
+  st.setProperty("--S", S + "px");
+  let dd, dcx, dcy, ss, scx, scy;
+  if (land) {
+    dd = Math.min(h * .86, w * .5); dcx = w * .36; dcy = h * .5; ss = dd * .46; scx = Math.max(ss * .42, dcx - dd * .62); scy = h - ss * .34;
+    const pl = dcx + dd * .725, pw = Math.max(260, Math.min(400, w - pl - 24));
+    st.setProperty("--pl", Math.min(pl, w - pw - 12) + "px"); st.setProperty("--pw", pw + "px");
+    st.setProperty("--pt", "50%"); st.setProperty("--pb", "auto"); st.setProperty("--ptf", "translateY(-50%)");
+  } else {
+    dd = Math.min(w * .92, h * .46); dcx = w * .48; dcy = 62 + dd / 2; ss = dd * .6; scx = w * .23; scy = dcy + dd * .43;
+    st.setProperty("--pl", "10px"); st.setProperty("--pw", (w - 20) + "px");
+    st.setProperty("--pt", "auto"); st.setProperty("--pb", "max(10px, env(safe-area-inset-bottom))"); st.setProperty("--ptf", "none");
+  }
+  for (const [k, v] of Object.entries({ dd, dcx, dcy, ss, scx, scy })) st.setProperty("--" + k, v.toFixed(1) + "px");
+  dirty = true;
+}
+addEventListener("resize", size); size();
+
+function layout() {
+  const lift = S * .08, depth = S * .17, front = clamp(Math.round(pos), 0, list.length - 1);
+  for (let k = 0; k < list.length; k++) {
+    const n = nodes[list[k]], d = k - pos;
+    if (d <= -1 || d > 7.4) { if (n.style.display !== "none") n.style.display = "none"; continue; }
+    n.style.display = ""; n.face.load();
+    n.style.zIndex = 2000 - 2 * k;
+    if (d >= 0) {
+      const give = k === front ? pull : 0;               // the sleeve gives way as the record leaves it
+      n.style.transform = `translate3d(${-give * S * .1}px,${-d * lift}px,${-d * depth}px) rotateX(5deg) rotateZ(${-give * 3}deg)`;
+      n.style.opacity = d > 6 ? Math.max(0, 1 - (d - 6) / 1.4) : 1;
+      n.shade.style.opacity = Math.min(.82, d * .15);
+    } else {
+      const t = -d;                                      // falling toward you
+      n.style.transform = `translate3d(0,${t * S * .1}px,${t * 40}px) rotateX(${5 - t * 82}deg)`;
+      n.style.opacity = t < .3 ? 1 : Math.max(0, 1 - (t - .3) / .55);
+      n.shade.style.opacity = 0;
+    }
+  }
+  if (pull > .002 && list.length) {
+    const d = front - pos;
+    peek.style.display = ""; peek.style.zIndex = 2000 - 2 * front - 1;
+    peek.style.transform = `translate3d(${pull * S * .6}px,${-d * lift}px,${-d * depth}px) rotateX(5deg)`;
+  } else if (peek.style.display !== "none") peek.style.display = "none";
+  if (front !== shown) { shown = front; describe(); }
+}
+function describe() {
+  const r = R[list[shown]]; if (!r) return;
+  const I = $("#info");
+  I.children[0].textContent = "№ " + pad(r.n) + (r.note ? " · " + r.note : "");
+  I.children[1].textContent = r.artist;
+  I.children[2].textContent = r.album === r.artist ? " " : r.album;
+  I.children[3].textContent = [r.year, r.country, r.genre].filter(Boolean).join(" · ");
+  if (!openRec) paint(r);
+  [...$("#ruler").children].forEach((t, k) => t.classList.toggle("on", k === shown));
+}
+function go(k) { target = clamp(k, 0, list.length - 1); }
+
+function setFilter(key) {
+  const keep = R[list[Math.round(pos)]];
+  list = R.map((_, i) => i).filter(i => key === "all" || (key === "other" ? !MAIN.has(R[i].fam) : R[i].fam === key));
+  nodes.forEach(n => n.style.display = "none");
+  const ruler = $("#ruler"); ruler.textContent = "";
+  list.forEach((_, k) => ruler.append(el("i", (k + 1) % 5 === 0 ? "five" : "")));
+  const at = list.indexOf(R.indexOf(keep));
+  pos = target = at >= 0 ? at : 0; shown = -1; dirty = true;
+  $("#sub").textContent = `на хаті Сергія та Юлі · ${list.length} шт.`;
+  [...$("#chips").children].forEach(b => b.classList.toggle("on", b.dataset.k === key));
+}
+CHIPS.forEach(([k, t]) => { const b = el("button", "glass", t); b.dataset.k = k; b.onclick = () => setFilter(k); $("#chips").append(b); });
+setFilter("all");
+
+/* input: up/down (or sideways) flips through the crate, a pull to the right on the front sleeve draws the record out */
+let drag = null;
+const frontNode = () => nodes[list[clamp(Math.round(pos), 0, list.length - 1)]];
+crate.addEventListener("pointerdown", e => { crate.setPointerCapture(e.pointerId);
+  const s = e.target.closest(".sleeve");
+  drag = { y: e.clientY, x: e.clientX, p: pos, mode: null, front: !!s && (s === frontNode() || s === peek), lm: 0, v: 0, lt: e.timeStamp }; });
+crate.addEventListener("pointermove", e => { if (!drag) return;
+  const dy = e.clientY - drag.y, dx = e.clientX - drag.x;
+  if (!drag.mode) { if (Math.hypot(dx, dy) < 8) return;
+    drag.mode = Math.abs(dx) > Math.abs(dy) ? (dx > 0 && drag.front ? "pull" : "h") : "v"; }
+  const m = drag.mode === "pull" ? dx : drag.mode === "h" ? -dx : dy;
+  drag.v = (m - drag.lm) / Math.max(1, e.timeStamp - drag.lt); drag.lm = m; drag.lt = e.timeStamp;
+  if (drag.mode === "pull") pull = pullTo = clamp(dx / (S * .6), 0, 1.1);
+  else pos = clamp(drag.p + m / (S * .55), -.35, list.length - .65);
+  dirty = true; });
+const drop = e => { if (!drag) return; const d = drag; drag = null;
+  if (d.mode === "pull") { if (pull > .42 || d.v > .5) openDeck(R[frontNode().idx], frontNode()); else pullTo = 0; return; }
+  if (d.mode) { go(Math.round(pos + clamp(d.v * .9, -2, 2))); return; }
+  const s = document.elementFromPoint(e.clientX, e.clientY)?.closest(".sleeve"); if (!s) return;
+  if (s === frontNode() || s === peek) nudge(); else { const k = list.indexOf(s.idx); if (k >= 0) go(k); } };
+function nudge() { pullTo = .22; setTimeout(() => { if (!drag && !openRec) pullTo = 0; }, 420); }   // a tap only hints at the gesture
+crate.addEventListener("pointerup", drop); crate.addEventListener("pointercancel", () => { drag = null; pullTo = 0; });
+let wheelAcc = 0;
+addEventListener("wheel", e => { if (openRec) return; wheelAcc += Math.abs(e.deltaY) > Math.abs(e.deltaX) ? e.deltaY : e.deltaX;
+  while (Math.abs(wheelAcc) > 55) { go(target + Math.sign(wheelAcc)); wheelAcc -= Math.sign(wheelAcc) * 55; } }, { passive: true });
+addEventListener("keydown", e => {
+  if (openRec) { if (e.key === "Escape") closeDeck(); if (e.key === " " || e.key === "Enter") toggle();
+    if (e.key === "ArrowRight" || e.key === "ArrowLeft") flipTo(side === "A" ? "B" : "A"); return; }
+  if (e.key === "ArrowRight" || e.key === "ArrowDown") go(target + 1);
+  if (e.key === "ArrowLeft" || e.key === "ArrowUp") go(target - 1);
+  if (e.key === "Enter") openDeck(R[list[target]], nodes[list[target]]);
+});
+const ruler = $("#ruler"); let scrub = false;
+const scrubTo = e => { const b = ruler.getBoundingClientRect(); go(Math.round((e.clientX - b.left) / b.width * list.length - .5)); };
+ruler.addEventListener("pointerdown", e => { scrub = true; ruler.setPointerCapture(e.pointerId); scrubTo(e); });
+ruler.addEventListener("pointermove", e => scrub && scrubTo(e));
+ruler.addEventListener("pointerup", () => scrub = false);
+
+/* ── deck ── */
+const audio = new Audio(); audio.preload = "auto";
+/* geometry in record units (radius = 100). The pivot of the arm is out of frame, above the record. */
+const OUT = 96, IN = 42, PX = 60, PY = -170, TIPX = 126 + 26 * Math.cos(20 * Math.PI / 180), TIPY = 26 * Math.sin(20 * Math.PI / 180);
+const ARM = Math.hypot(TIPX, TIPY), OFF = Math.atan2(TIPY, TIPX) * 180 / Math.PI, REST = 47;
+const PD = Math.hypot(PX, PY), BASE = Math.atan2(-PY, -PX) * 180 / Math.PI;
+let openRec = null, side = "A", cur = -1, curUrl = "", spinning = false, armed = false, landed = false, flipping = false;
+let speed = 0, angle = 0, armA = REST, dropT = 0, hidden = null;
+const disc = $("#disc"), dwrap = $("#discwrap"), dsleeve = $("#dsleeve"), deck = $("#deck");
+const tracks = () => openRec ? openRec.sides[side] : [];
+const grooves = $("#grooves");
+for (let r = IN + 1; r < OUT + 2; r += 1.5) { const c = document.createElementNS(NS, "circle");
+  c.setAttribute("r", r); c.setAttribute("fill", "none"); c.setAttribute("stroke", "#ffffff"); c.setAttribute("stroke-opacity", .03 + (r * 7 % 5) * .008); c.setAttribute("stroke-width", .5); grooves.append(c); }
+
+function renderSide() {
+  const r = openRec, T = tracks(), N = T.length, w = (OUT - IN) / Math.max(1, N), bands = $("#bands"), ol = $("#moments");
+  bands.textContent = ""; ol.textContent = "";
+  T.forEach((m, k) => {
+    const gap = document.createElementNS(NS, "circle"); gap.setAttribute("r", OUT - w * k); gap.setAttribute("fill", "none"); gap.setAttribute("stroke", "#000"); gap.setAttribute("stroke-width", 1.3); gap.style.pointerEvents = "none";
+    const b = document.createElementNS(NS, "circle"); b.setAttribute("r", OUT - w * (k + .5)); b.setAttribute("stroke-width", w - 1.4); b.setAttribute("class", "band");
+    b.onclick = () => play(k); bands.append(b, gap);
+    const li = el("li"); li.append(el("b", "", side + (k + 1)), el("span", "", m.title.split(" = ")[0]));
+    if (m.by && m.by.toLowerCase() !== r.artist.toLowerCase()) li.append(el("small", "", m.by));
+    li.onclick = () => (k === cur && armed ? toggle() : play(k)); ol.append(li);
+  });
+  if (!N) { const li = el("li", "none"); li.append(el("b", "", side), el("span", "", "Цю сторону можна почути тільки з голки.")); ol.append(li); }
+  $("#lblSide").textContent = side; disc.classList.toggle("b", side === "B");
+  [...$("#seg").children].forEach(b => b.classList.toggle("on", b.dataset.s === side));
+  mark();
+}
+
+function openDeck(r, from) {
+  openRec = r; side = "A"; cur = -1; armed = landed = spinning = flipping = false; unlock();
+  const T = $("#panel .ttl").children;
+  T[0].textContent = "№ " + pad(r.n) + (r.note ? " · " + r.note : "");
+  T[1].textContent = r.artist;
+  T[2].textContent = r.album === r.artist ? "" : r.album;
+  T[3].textContent = [r.year, r.country, r.genre].filter(Boolean).join(" · ");
+  $("#lblA").textContent = r.artist.toUpperCase().slice(0, 28);
+  $("#lblB").textContent = ("№ " + pad(r.n) + " · " + (r.year || "stereo") + " · " + r.country).toUpperCase().slice(0, 34);
+  const any = r.sides.A.length + r.sides.B.length;
+  $("#hint").textContent = !any ? "Цієї платівки немає в жодній фонотеці."
+    : r.real ? "Доріжки саме з цього видання" + (r.press ? ": " + r.press : "") + "."
+    : "Найвідоміше від виконавця — на самій платівці може бути інша добірка.";
+  const fact = (window.FACTS || {})[r.n];
+  $("#fact").classList.toggle("none", !fact); $("#fact span").textContent = fact || "";
+  paint(r);
+  dsleeve.textContent = ""; const f = face(r); dsleeve.append(f); f.load();
+  disc.style.transition = "none"; disc.style.transform = "";
+  renderSide(); setBtn();
+
+  // the sleeve and the half-drawn record fly out of the crate: the record to the middle, the sleeve aside
+  const a = from.getBoundingClientRect(), acx = a.left + a.width / 2, acy = a.top + a.height / 2;
+  document.body.classList.add("open"); deck.classList.add("flying");
+  const ss = dsleeve.offsetWidth, dd = dwrap.offsetWidth;
+  dsleeve.style.transition = dwrap.style.transition = "none";
+  dsleeve.style.transform = `translate(${acx - dsleeve.offsetLeft - ss / 2}px,${acy - dsleeve.offsetTop - ss / 2}px) scale(${a.width / ss}) rotate(0deg)`;
+  dwrap.style.transform = `translate(${acx + Math.min(1, pull) * S * .6 - dwrap.offsetLeft - dd / 2}px,${acy - dwrap.offsetTop - dd / 2}px) scale(${a.width * .94 / dd})`;
+  dwrap.getBoundingClientRect();
+  dsleeve.style.transition = dwrap.style.transition = ""; dsleeve.style.transform = dwrap.style.transform = "";
+  setTimeout(() => deck.classList.remove("flying"), 260);
+  hidden = from; from.style.visibility = "hidden"; pull = pullTo = 0; dirty = true;
+}
+function closeDeck() {
+  if (!openRec) return;
+  clearTimeout(dropT); audio.pause(); stopAll();
+  const a = hidden ? hidden.getBoundingClientRect() : null;
+  if (a) { const acx = a.left + a.width / 2, acy = a.top + a.height / 2, ss = dsleeve.offsetWidth, dd = dwrap.offsetWidth;
+    deck.classList.add("flying");
+    dsleeve.style.transform = `translate(${acx - dsleeve.offsetLeft - ss / 2}px,${acy - dsleeve.offsetTop - ss / 2}px) scale(${a.width / ss}) rotate(0deg)`;
+    dwrap.style.transform = `translate(${acx - dwrap.offsetLeft - dd / 2}px,${acy - dwrap.offsetTop - dd / 2}px) scale(${a.width * .94 / dd})`; }
+  document.body.classList.remove("open");
+  const r = openRec;
+  setTimeout(() => { if (openRec !== r || document.body.classList.contains("open")) return;
+    openRec = null; shown = -1; dirty = true; deck.classList.remove("flying");
+    dsleeve.style.transition = dwrap.style.transition = "none"; dsleeve.style.transform = dwrap.style.transform = "";
+    dwrap.getBoundingClientRect(); dsleeve.style.transition = dwrap.style.transition = "";
+    if (hidden) { hidden.style.visibility = ""; hidden = null; } }, 520);
+}
+function stopAll() { cur = -1; spinning = armed = landed = false; hiss(false); mark(); setBtn(); }
+function play(k) {
+  const r = openRec; if (!r || flipping) return;
+  const m = tracks()[k]; if (!m && (r.sides.A.length || r.sides.B.length)) return;
+  clearTimeout(dropT);
+  cur = m ? k : -1;
+  if (m && curUrl !== m.url) { curUrl = m.url; audio.src = m.url; }
+  const start = () => { if (openRec !== r) return;
+    if (m) { audio.muted = false; audio.currentTime = 0; audio.play().catch(() => {}); }
+    landed = spinning = true; hiss(true); setBtn(); };
+  if (!armed) {                                   // the arm swings in from outside the frame, and only then does the music start
+    armed = true; landed = false; spinning = true;
+    if (m) { audio.muted = true; audio.play().catch(() => {}); }      // started inside the tap, for iOS
+    dropT = setTimeout(start, 1500);
+  } else start();
+  mark(); setBtn();
+}
+function toggle() {
+  if (!openRec || flipping) return;
+  if (!armed) { if (!tracks().length && openRec.sides.B.length && side === "A") return flipTo("B", true); return play(0); }
+  if (!landed) return;
+  if (spinning) { audio.pause(); spinning = false; hiss(false); }
+  else { if (cur >= 0) audio.play().catch(() => {}); spinning = true; hiss(true); }
+  setBtn();
+}
+function flipTo(s, auto) {                        // lift the arm, turn the record over, carry on if it was playing
+  if (!openRec || flipping || s === side) return;
+  const r = openRec, was = armed;
+  flipping = true; clearTimeout(dropT); audio.pause(); stopAll();
+  setTimeout(() => { if (openRec !== r) return;
+    disc.style.transition = "transform .3s ease-in"; disc.style.transform = "rotateY(90deg)";
+    setTimeout(() => { if (openRec !== r) return;
+      side = s; renderSide();
+      disc.style.transition = "none"; disc.style.transform = "rotateY(-90deg)"; disc.getBoundingClientRect();
+      disc.style.transition = "transform .34s ease-out"; disc.style.transform = "";
+      setTimeout(() => { flipping = false; if ((auto || was) && openRec === r && tracks().length) play(0); }, 380);
+    }, 310);
+  }, was ? 520 : 0);
+}
+function setBtn() { $("#playbtn").classList.toggle("on", spinning); }
+function mark() {
+  [...$("#moments").children].forEach((li, k) => { li.classList.toggle("on", k === cur); if (k !== cur) li.style.setProperty("--p", 0); });
+  [...document.querySelectorAll(".band")].forEach((b, k) => b.classList.toggle("on", k === cur));
+}
+audio.addEventListener("ended", () => { if (!openRec) return;
+  if (cur + 1 < tracks().length) play(cur + 1);
+  else if (side === "A" && openRec.sides.B.length) flipTo("B", true);
+  else stopAll(); });
+$("#spin").addEventListener("click", toggle);
+$("#playbtn").onclick = toggle;
+$("#back").onclick = closeDeck;
+[...$("#seg").children].forEach(b => b.onclick = () => flipTo(b.dataset.s));
+/* a finger on the record: with the needle down it holds, drags and scratches it; otherwise a push to the left puts it back */
+let scratch = null, noClick = false;
+audio.preservesPitch = audio.webkitPreservesPitch = audio.mozPreservesPitch = false;     // slowing the record lowers the pitch, as it should
+const fingerAngle = e => { const b = dwrap.getBoundingClientRect(); return Math.atan2(e.clientY - b.top - b.height / 2, e.clientX - b.left - b.width / 2) * 180 / Math.PI; };
+dwrap.addEventListener("pointerdown", e => { dwrap.setPointerCapture(e.pointerId);
+  scratch = { x0: e.clientX, a: fingerAngle(e), t: e.timeStamp, vel: 0, moved: 0, on: landed && !flipping }; });
+dwrap.addEventListener("pointermove", e => { if (!scratch || !scratch.on) return;
+  const a = fingerAngle(e); let d = a - scratch.a; if (d > 180) d -= 360; if (d < -180) d += 360;
+  const dt = Math.max(1, e.timeStamp - scratch.t); scratch.a = a; scratch.t = e.timeStamp;
+  scratch.vel = scratch.vel * .5 + (d / dt * 1000) * .5; scratch.moved += Math.abs(d);
+  angle = (angle + d + 360) % 360;
+  if (d < 0 && cur >= 0) audio.currentTime = Math.max(0, audio.currentTime + d / 200); });      // pulled backwards: the music rewinds
+const release = e => { if (!scratch) return; const sc = scratch; scratch = null;
+  if (!sc.on) { if (e.clientX - sc.x0 < -70) closeDeck(); return; }
+  if (sc.moved > 4) { noClick = true; setTimeout(() => noClick = false, 60); }
+  speed = clamp(sc.vel, -100, 500);                // let go: the platter pulls the record back up to speed
+  if (spinning && cur >= 0) audio.play().catch(() => {}); };
+dwrap.addEventListener("pointerup", release); dwrap.addEventListener("pointercancel", release);
+dwrap.addEventListener("click", e => { if (noClick) { e.stopPropagation(); noClick = false; } }, true);
+
+function armTarget() {
+  if (!openRec || !armed) return REST;
+  let r = 88;
+  const N = tracks().length;
+  if (cur >= 0 && N) { const w = (OUT - IN) / N, p = landed && audio.duration ? audio.currentTime / audio.duration : 0;
+    r = OUT - w * cur - 1.5 - (w - 3) * p;
+    $("#moments").children[cur]?.style.setProperty("--p", p.toFixed(3)); }
+  return Math.acos(clamp((PD * PD + ARM * ARM - r * r) / (2 * PD * ARM), -1, 1)) * 180 / Math.PI;
+}
+
+/* vinyl surface noise, synthesised */
+let ac, hissGain;
+function unlock() {
+  if (ac) { ac.resume(); return; }
+  const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+  ac = new AC(); const len = ac.sampleRate * 3, buf = ac.createBuffer(1, len, ac.sampleRate), d = buf.getChannelData(0);
+  let lp = 0;
+  for (let i = 0; i < len; i++) { lp += (Math.random() * 2 - 1 - lp) * .12; d[i] = lp * .05; if (Math.random() < .00035) d[i] += (Math.random() - .5) * .9; }
+  const src = ac.createBufferSource(); src.buffer = buf; src.loop = true;
+  hissGain = ac.createGain(); hissGain.gain.value = 0; src.connect(hissGain).connect(ac.destination); src.start();
+}
+function hiss(on) { if (hissGain) hissGain.gain.setTargetAtTime(on ? .5 : 0, ac.currentTime, .25); }
+
+/* ── one loop for everything that moves ── */
+let last = performance.now();
+const spinG = $("#spin"), armG = $("#arm");
+function frame(t) {
+  const dt = Math.min(200, t - last); last = t;
+  if (!drag && pos !== target) { pos += (target - pos) * (1 - Math.pow(.002, dt / 420)); if (Math.abs(target - pos) < .002) pos = target; dirty = true; }
+  if (!(drag && drag.mode === "pull") && pull !== pullTo) { pull += (pullTo - pull) * Math.min(1, dt / 110); if (Math.abs(pull - pullTo) < .004) pull = pullTo; dirty = true; }
+  if (dirty) { dirty = false; layout(); }
+  if (scratch && scratch.on) {                    // the finger is in charge: sound follows the hand
+    if (t - scratch.t > 70) scratch.vel *= .6;
+    const rate = scratch.vel / 200;
+    if (cur >= 0) { if (rate > .2) { audio.playbackRate = clamp(rate, .25, 3); if (audio.paused) audio.play().catch(() => {}); } else if (!audio.paused) audio.pause(); }
+  } else {
+    speed += ((spinning ? 200 : 0) - speed) * Math.min(1, dt / 600);
+    angle = (angle + speed * dt / 1000 + 360) % 360;
+    if (landed && !audio.paused) audio.playbackRate = clamp(speed / 200, .3, 1);
+  }
+  spinG.setAttribute("transform", `rotate(${angle.toFixed(2)})`);
+  armA += (armTarget() - armA) * Math.min(1, dt / 330);
+  armG.setAttribute("transform", `translate(${PX} ${PY}) rotate(${(BASE - armA - OFF).toFixed(2)})`);
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
