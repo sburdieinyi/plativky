@@ -180,6 +180,7 @@ body.open #deck { opacity: 1; pointer-events: auto; }
 #panel { position: absolute; z-index: 5; border-radius: 30px; padding: 18px 18px 16px;
   left: var(--pl); width: var(--pw); bottom: var(--pb); top: var(--pt); transform: var(--ptf, none); }
 #panel .head { display: flex; align-items: center; gap: 14px; }
+@media (max-height: 520px) { #panel.full #fact { display: none; } #panel { max-height: calc(100dvh - 20px); } }
 #panel .ttl { flex: 1; min-width: 0; }
 #panel .no { font: 600 11px var(--mono); letter-spacing: .2em; color: #d8cfc2; }
 #panel h2 { margin: 5px 0 2px; font-size: clamp(22px, 5.6vw, 32px); line-height: 1.04; font-weight: 700; letter-spacing: -.015em; text-wrap: balance; }
@@ -232,7 +233,7 @@ body.open #deck { opacity: 1; pointer-events: auto; }
   <button id="lucky" class="glass">✦ здивуй</button>
   <header><h1>Платівки</h1><p id="sub"></p></header>
   <div id="crate"></div>
-  <div id="info"><div class="no"></div><h2></h2><div class="al"></div><div class="meta"></div><div class="tip">потягни платівку вправо →</div></div>
+  <div id="info"><div class="no"></div><h2></h2><div class="al"></div><div class="meta"></div><div class="tip">← проведи вбік, щоб дістати платівку →</div></div>
   <div id="ruler"></div>
   <div id="chips"></div>
 </section>
@@ -379,6 +380,7 @@ R.forEach((r, i) => {
   crate.append(s); nodes.push(s);
 });
 let list = R.map((_, i) => i), pos = 0, target = 0, shown = -1, dirty = true, S = 300;
+let subText = "", offline = "";
 let pull = 0, pullTo = 0;                       // how far the record is drawn out of the front sleeve, 0…1
 const peek = el("div", "sleeve"); peek.id = "peek"; peek.style.display = "none"; peek.append(el("i")); crate.append(peek);
 
@@ -448,7 +450,7 @@ function setFilter(key) {
   list.forEach((_, k) => ruler.append(el("i", (k + 1) % 5 === 0 ? "five" : "")));
   const at = list.indexOf(R.indexOf(keep));
   pos = target = at >= 0 ? at : 0; shown = -1; dirty = true;
-  $("#sub").textContent = `на хаті Сергія та Юлі · ${list.length} шт.`;
+  subText = `на хаті Сергія та Юлі · ${list.length} шт.`; $("#sub").textContent = subText + offline;
   [...$("#chips").children].forEach(b => b.classList.toggle("on", b.dataset.k === key));
 }
 CHIPS.forEach(([k, t]) => { const b = el("button", "glass", t); b.dataset.k = k; b.onclick = () => setFilter(k); $("#chips").append(b); });
@@ -457,26 +459,26 @@ setFilter("all");
 /* input: up/down (or sideways) flips through the crate, a pull to the right on the front sleeve draws the record out */
 let drag = null;
 const frontNode = () => nodes[list[clamp(Math.round(pos), 0, list.length - 1)]];
-crate.addEventListener("pointerdown", e => { crate.setPointerCapture(e.pointerId);
-  const s = e.target.closest(".sleeve");
-  lucky = null;
-  drag = { y: e.clientY, x: e.clientX, p: pos, mode: null, front: !!s && (s === frontNode() || s === peek), lm: 0, v: 0, lt: e.timeStamp }; });
-crate.addEventListener("pointermove", e => { if (!drag) return;
+const browse = $("#browse");
+browse.addEventListener("pointerdown", e => { if (openRec || e.target.closest("#chips, #ruler, button")) return;
+  browse.setPointerCapture(e.pointerId); lucky = null;
+  drag = { y: e.clientY, x: e.clientX, p: pos, mode: null, lm: 0, v: 0, lt: e.timeStamp }; });
+browse.addEventListener("pointermove", e => { if (!drag) return;
   const dy = e.clientY - drag.y, dx = e.clientX - drag.x;
-  if (!drag.mode) { if (Math.hypot(dx, dy) < 8) return;
-    drag.mode = Math.abs(dx) > Math.abs(dy) ? (dx > 0 && drag.front ? "pull" : "h") : "v"; }
-  const m = drag.mode === "pull" ? dx : drag.mode === "h" ? -dx : dy;
-  drag.v = (m - drag.lm) / Math.max(1, e.timeStamp - drag.lt); drag.lm = m; drag.lt = e.timeStamp;
-  if (drag.mode === "pull") pull = pullTo = clamp(dx / (S * .6), 0, 1.1);
+  if (!drag.mode) { if (Math.hypot(dx, dy) < 7) return;
+    drag.mode = Math.abs(dx) > Math.abs(dy) * .8 ? "pull" : "v"; }
+  const m = drag.mode === "pull" ? Math.abs(dx) : dy;
+  drag.v = drag.v * .4 + (m - drag.lm) / Math.max(1, e.timeStamp - drag.lt) * .6; drag.lm = m; drag.lt = e.timeStamp;
+  if (drag.mode === "pull") pull = pullTo = clamp(m / (S * .5), 0, 1.1);
   else pos = clamp(drag.p + m / (S * .55), -.35, list.length - .65);
   dirty = true; });
 const drop = e => { if (!drag) return; const d = drag; drag = null;
-  if (d.mode === "pull") { if (pull > .42 || d.v > .5) openDeck(R[frontNode().idx], frontNode()); else pullTo = 0; return; }
+  if (d.mode === "pull") { target = clamp(Math.round(pos), 0, list.length - 1); if (pull > .2 || d.v > .25) openDeck(R[frontNode().idx], frontNode()); else pullTo = 0; return; }
   if (d.mode) { go(Math.round(pos + clamp(d.v * .9, -2, 2))); return; }
   const s = document.elementFromPoint(e.clientX, e.clientY)?.closest(".sleeve"); if (!s) return;
   if (s === frontNode() || s === peek) nudge(); else { const k = list.indexOf(s.idx); if (k >= 0) go(k); } };
 function nudge() { pullTo = .22; setTimeout(() => { if (!drag && !openRec) pullTo = 0; }, 420); }   // a tap only hints at the gesture
-crate.addEventListener("pointerup", drop); crate.addEventListener("pointercancel", () => { drag = null; pullTo = 0; });
+browse.addEventListener("pointerup", drop); browse.addEventListener("pointercancel", () => { if (drag && drag.mode === "v") go(Math.round(pos)); drag = null; pullTo = 0; });
 let wheelAcc = 0;
 addEventListener("wheel", e => { if (openRec) return; wheelAcc += Math.abs(e.deltaY) > Math.abs(e.deltaX) ? e.deltaY : e.deltaX;
   while (Math.abs(wheelAcc) > 55) { go(target + Math.sign(wheelAcc)); wheelAcc -= Math.sign(wheelAcc) * 55; } }, { passive: true });
@@ -503,7 +505,7 @@ const alphaFor = r => Math.acos(clamp((PD * PD + ARM * ARM - r * r) / (2 * PD * 
 const rFor = a => Math.sqrt(PD * PD + ARM * ARM - 2 * PD * ARM * Math.cos(a * Math.PI / 180));
 const REST = alphaFor(108);                       // parked just off the edge of the record, where a finger can reach it
 let openRec = null, side = "A", cur = -1, curUrl = "", spinning = false, armed = false, landed = false, flipping = false;
-let speed = 0, angle = 0, armA = REST, dropT = 0, hidden = null;
+let speed = 0, angle = 0, armA = REST, dropT = 0, touchT = 0, hidden = null;
 const disc = $("#disc"), dwrap = $("#discwrap"), dsleeve = $("#dsleeve"), deck = $("#deck");
 const tracks = () => openRec ? openRec.sides[side] : [];
 const grooves = $("#grooves");
@@ -542,11 +544,13 @@ function openDeck(r, from) {
   $("#hint").textContent = !any ? "Цієї платівки немає в жодній фонотеці."
     : r.real ? "Доріжки саме з цього видання" + (r.press ? ": " + r.press : "") + "."
     : "Найвідоміше від виконавця — на самій платівці може бути інша добірка.";
-  showFact(r); $("#panel").classList.remove("full"); readSleeve(false); requestMotion();
+  showFact(r); $("#panel").classList.remove("full"); readSleeve(false);
   paint(r);
   dsleeve.textContent = ""; const f = face(r), fl = el("div", "flipper"); fl.append(f, backOf(r)); dsleeve.append(fl); f.load();
   disc.style.transition = "none"; disc.style.transform = "";
   renderSide(); setBtn();
+  const first = r.sides.A[0] || r.sides.B[0];
+  if (first && curUrl !== first.url) { curUrl = first.url; audio.src = first.url; audio.load(); }
 
   // the sleeve and the half-drawn record fly out of the crate: the record to the middle, the sleeve aside
   const a = from.getBoundingClientRect(), acx = a.left + a.width / 2, acy = a.top + a.height / 2;
@@ -585,6 +589,13 @@ function readSleeve(on) {                         // pick the sleeve up off the 
 dsleeve.onclick = () => readSleeve(!deck.classList.contains("read"));
 $("#dim").onclick = () => readSleeve(false);
 $("#more").onclick = () => $("#panel").classList.toggle("full");
+let pan = null, panNoClick = false;
+$("#panel").addEventListener("pointerdown", e => { pan = { x: e.clientX, y: e.clientY }; });
+addEventListener("pointerup", e => { if (!pan) return; const dy = e.clientY - pan.y, dx = e.clientX - pan.x; pan = null;
+  if (Math.abs(dy) < 18 || Math.abs(dy) < Math.abs(dx)) return;
+  $("#panel").classList.toggle("full", dy < 0); panNoClick = true; setTimeout(() => panNoClick = false, 80); });
+addEventListener("pointercancel", () => pan = null);
+$("#panel").addEventListener("click", e => { if (panNoClick) { e.stopPropagation(); e.preventDefault(); panNoClick = false; } }, true);
 $("#flipbtn").onclick = () => flipTo(side === "A" ? "B" : "A");
 
 /* stories: several per record, a different one each time it is taken out; a tap shows the next */
@@ -599,7 +610,7 @@ $("#fact").onclick = () => openRec && showFact(openRec);
 function closeDeck() {
   if (!openRec) return;
   deck.classList.remove("read");
-  clearTimeout(dropT); audio.pause(); stopAll();
+  clearTimeout(dropT); clearTimeout(touchT); audio.pause(); stopAll();
   const a = hidden ? hidden.getBoundingClientRect() : null;
   if (a) { const acx = a.left + a.width / 2, acy = a.top + a.height / 2, ss = dsleeve.offsetWidth, dd = dwrap.offsetWidth;
     deck.classList.add("flying");
@@ -617,8 +628,9 @@ function stopAll() { cur = -1; spinning = armed = landed = false; hiss(false); m
 function play(k) {
   const r = openRec; if (!r || flipping) return;
   const m = tracks()[k]; if (!m && (r.sides.A.length || r.sides.B.length)) return;
-  clearTimeout(dropT);
+  clearTimeout(dropT); clearTimeout(touchT);
   cur = m ? k : -1;
+  unlock();
   if (m && curUrl !== m.url) { curUrl = m.url; audio.src = m.url; }
   const start = () => { if (openRec !== r) return;
     if (m) { audio.muted = false; audio.currentTime = 0; audio.play().catch(() => {}); }
@@ -626,7 +638,8 @@ function play(k) {
   if (!armed) {                                   // the arm swings in from outside the frame, and only then does the music start
     armed = true; landed = false; spinning = true;
     if (m) { audio.muted = true; audio.play().catch(() => {}); }      // started inside the tap, for iOS
-    dropT = setTimeout(start, 1500);
+    touchT = setTimeout(() => { if (openRec === r && armed) { tick(); hiss(true); navigator.vibrate?.(8); } }, 380);
+    dropT = setTimeout(start, 1000);
   } else start();
   mark(); setBtn();
 }
@@ -641,7 +654,7 @@ function toggle() {
 function flipTo(s, auto) {                        // lift the arm, turn the record over, carry on if it was playing
   if (!openRec || flipping || s === side) return;
   const r = openRec, was = armed;
-  flipping = true; clearTimeout(dropT); audio.pause(); stopAll();
+  flipping = true; clearTimeout(dropT); clearTimeout(touchT); audio.pause(); stopAll();
   setTimeout(() => { if (openRec !== r) return;
     disc.style.transition = "transform .3s ease-in"; disc.style.transform = "rotateY(90deg)";
     setTimeout(() => { if (openRec !== r) return;
@@ -689,7 +702,7 @@ dwrap.addEventListener("click", e => { if (noClick) { e.stopPropagation(); noCli
 let armDrag = null;
 const grip = $("#armgrip"), armsvg = $("#armsvg");
 grip.addEventListener("pointerdown", e => { if (!openRec || flipping) return; e.stopPropagation(); grip.setPointerCapture(e.pointerId);
-  armDrag = { a: armA }; clearTimeout(dropT); audio.pause(); hiss(false); armsvg.classList.add("lift"); tick(); });
+  unlock(); armDrag = { a: armA }; clearTimeout(dropT); clearTimeout(touchT); audio.pause(); hiss(false); armsvg.classList.add("lift"); tick(); });
 grip.addEventListener("pointermove", e => { if (!armDrag) return;
   const b = dwrap.getBoundingClientRect(), ux = (e.clientX - b.left - b.width / 2) / (b.width / 2) * 100, uy = (e.clientY - b.top - b.height / 2) / (b.height / 2) * 100;
   armDrag.a = clamp(BASE - Math.atan2(uy - PY, ux - PX) * 180 / Math.PI, alphaFor(IN + 2), REST + 4); });
@@ -734,25 +747,33 @@ function unlock() {
 function hiss(on) { if (hissGain) hissGain.gain.setTargetAtTime(on ? .5 : 0, ac.currentTime, .25); }
 
 /* ── "surprise me": the button, or a shake of the phone, riffles to a random record and draws it out ── */
-let lucky = null, motionAsked = false, lastShake = 0;
+let lucky = null, motionOn = false, motionBusy = false, motionNo = false, lastShake = 0, lastG = null;
 function surprise() {
   if (list.length < 2) return;
   if (openRec) { closeDeck(); setTimeout(surprise, 700); return; }
   let k; do k = Math.floor(Math.random() * list.length); while (k === Math.round(pos));
   lucky = k; go(k);
 }
-$("#lucky").onclick = () => { requestMotion(); surprise(); };
+$("#lucky").onclick = surprise;
 function requestMotion() {                        // iOS only hands out motion data after a tap and a yes from the user
-  if (motionAsked) return; motionAsked = true;
-  const on = () => { addEventListener("devicemotion", onMotion); addEventListener("deviceorientation", onTilt); };
+  if (motionOn || motionBusy || motionNo) return;
+  const on = () => { motionOn = true; addEventListener("devicemotion", onMotion); addEventListener("deviceorientation", onTilt); };
   const DM = window.DeviceMotionEvent, DO = window.DeviceOrientationEvent;
-  if (DM && DM.requestPermission) Promise.all([DM.requestPermission(), DO && DO.requestPermission ? DO.requestPermission() : "granted"])
-    .then(r => { if (r[0] === "granted") on(); }).catch(() => {});
-  else on();
+  if (!DM) { motionNo = true; return; }
+  if (!DM.requestPermission) return on();
+  motionBusy = true;
+  DM.requestPermission().then(a => { motionBusy = false; if (a !== "granted") { motionNo = true; return; }
+    on(); if (DO && DO.requestPermission) DO.requestPermission().catch(() => {}); })
+    .catch(() => { motionBusy = false; });        // not a real tap this time: try again on the next one
 }
-if (!(window.DeviceMotionEvent && DeviceMotionEvent.requestPermission)) requestMotion();
-function onMotion(e) { const a = e.acceleration; if (!a || a.x == null) return;
-  if (Math.hypot(a.x, a.y, a.z) > 22 && performance.now() - lastShake > 1600) { lastShake = performance.now(); navigator.vibrate?.(30); surprise(); } }
+requestMotion();
+addEventListener("click", requestMotion, true);
+addEventListener("touchend", requestMotion, true);
+function onMotion(e) {
+  const a = e.acceleration, g = e.accelerationIncludingGravity; let f = 0;
+  if (a && a.x != null) f = Math.hypot(a.x, a.y, a.z);
+  else if (g && g.x != null) { if (lastG) f = Math.hypot(g.x - lastG.x, g.y - lastG.y, g.z - lastG.z) * 1.6; lastG = { x: g.x, y: g.y, z: g.z }; }
+  if (f > 15 && performance.now() - lastShake > 1500 && !drag && !scratch && !armDrag) { lastShake = performance.now(); navigator.vibrate?.(30); surprise(); } }
 function onTilt(e) { if (e.gamma == null) return; const st = document.documentElement.style;     // light slides across glass and vinyl as the phone tilts
   st.setProperty("--gx", clamp(50 + e.gamma * 1.4, 0, 100).toFixed(1) + "%"); st.setProperty("--sh", (25 + e.gamma * 1.1).toFixed(1) + "deg"); }
 
@@ -775,11 +796,32 @@ function frame(t) {
     if (landed && !audio.paused) audio.playbackRate = clamp(speed / 200, .3, 1);
   }
   spinG.setAttribute("transform", `rotate(${angle.toFixed(2)})`);
-  armA += (armTarget() - armA) * (armDrag ? 1 : Math.min(1, dt / 330));
+  armA += (armTarget() - armA) * (armDrag ? 1 : Math.min(1, dt / (armed && !landed ? 130 : 330)));
   armG.setAttribute("transform", `translate(${PX} ${PY}) rotate(${(BASE - armA - OFF).toFixed(2)})`);
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
+
+/* ── offline: a service worker keeps what was seen; installed on a home screen or in the Dock, the whole shelf is fetched once ── */
+const CACHE = "plativky-1";
+if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
+async function keepAll() {
+  if (!window.caches) return;
+  const want = ["./", "data.js", "facts.js", "manifest.webmanifest", "icon-180.png", "icon-192.png", "icon-512.png"];
+  for (const r of R) { if (r.cover && !r.cover.startsWith("http")) want.push(r.cover); for (const L of ["A", "B"]) for (const m of r.sides[L]) want.push(m.url); }
+  const cache = await caches.open(CACHE), have = new Set((await cache.keys()).map(q => q.url));
+  const todo = want.map(u => new URL(u, location.href).href).filter(u => !have.has(u)), total = want.length;
+  let done = total - todo.length, failed = 0;
+  const say = () => { offline = done >= total ? " · офлайн ✓" : ` · офлайн ${Math.floor(done / total * 100)}%`; $("#sub").textContent = subText + offline; };
+  say(); if (!todo.length) return;
+  navigator.storage?.persist?.().catch(() => {});
+  const worker = async () => { for (let u; (u = todo.pop());) {
+    try { const res = await fetch(u, { cache: "no-cache" }); if (res.status === 200) { await cache.put(u, res); done++; } else failed++; } catch (e) { failed++; }
+    say(); } };
+  await Promise.all([worker(), worker(), worker()]);
+  if (failed) setTimeout(keepAll, 60000);
+}
+if (location.protocol === "https:" && (navigator.standalone || matchMedia("(display-mode: standalone)").matches)) setTimeout(keepAll, 2500);
 </script>
 </body>
 </html>
