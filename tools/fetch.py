@@ -205,7 +205,22 @@ def load_old():
     return {r["n"]: r for r in json.loads(txt[txt.index("["):txt.rindex("]") + 1])}
 
 
+def add_tracklists():
+    """Fills in the full side-by-side track list for records already matched to a pressing."""
+    recs = list(load_old().values())
+    for r in recs:
+        if r.get("real") and not r.get("list"):
+            rel = mb_find(r["artist"], r["album"], r["year"], norm(r["artist"]) == "variousartists")
+            if rel:
+                sa, sb = sides_of(rel)
+                r["list"] = {"A": [t for t, _ in sa], "B": [t for t, _ in sb]}
+            print(r["n"], r["artist"][:24], len((r.get("list") or {}).get("A", [])), len((r.get("list") or {}).get("B", [])), flush=True)
+    OUT.write_text("window.RECORDS = " + json.dumps(recs, ensure_ascii=False, indent=1) + ";\n", encoding="utf-8")
+
+
 def main():
+    if "--tracklists" in sys.argv:
+        return add_tracklists()
     old = load_old()
     keep = "--missing" in sys.argv
     rows = list(csv.reader(io.StringIO(get(SHEET))))[1:]
@@ -227,10 +242,11 @@ def main():
             continue
         various = norm(artist) == "variousartists"
 
-        A, B, real, press, cover_src = [], [], False, "", None
+        A, B, real, press, cover_src, full = [], [], False, "", None, None
         rel = mb_find(artist, album, year, various)
         if rel:
             sa, sb = sides_of(rel)
+            full = {"A": [t for t, _ in sa], "B": [t for t, _ in sb]}
             A, B = best_of_side(sa, artist), best_of_side(sb, artist)
             if len(A) + len(B) >= 2:
                 real = True
@@ -272,7 +288,8 @@ def main():
               f"A{len(sides['A'])} B{len(sides['B'])} {'cover' if cover else '     '} {press}", flush=True)
         records.append({"n": num, "artist": artist, "album": album, "year": year,
                         "country": row[5].strip(), "genre": re.sub(r"\s+", " ", row[6]).strip(),
-                        "note": note, "cover": cover, "real": real, "press": press, "sides": sides})
+                        "note": note, "cover": cover, "real": real, "press": press, "sides": sides,
+                        "list": full if real else None})
     OUT.write_text("window.RECORDS = " + json.dumps(records, ensure_ascii=False, indent=1) + ";\n", encoding="utf-8")
     print("wrote", OUT, len(records))
 

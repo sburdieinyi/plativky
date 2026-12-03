@@ -128,21 +128,48 @@ header p { margin: 4px 0 0; font: 11px var(--mono); color: var(--dim); letter-sp
 #deck { position: fixed; inset: 0; opacity: 0; pointer-events: none; transition: opacity .45s; overflow: hidden; }
 body.open #deck { opacity: 1; pointer-events: auto; }
 #dsleeve { position: absolute; left: calc(var(--scx) - var(--ss) / 2); top: calc(var(--scy) - var(--ss) / 2); width: var(--ss); height: var(--ss);
-  z-index: 1; container-type: inline-size; transform: rotate(-36deg); transition: transform .8s cubic-bezier(.2,.75,.2,1);
+  z-index: 1; container-type: inline-size; transform: rotate(-36deg); perspective: 1400px; cursor: pointer; transition: transform .8s cubic-bezier(.2,.75,.2,1);
   filter: drop-shadow(-10px 22px 22px #000c); }
 #deck.flying #dsleeve { z-index: 3; }
+#deck.read #dsleeve { z-index: 9; }
+.flipper { position: absolute; inset: 0; transform-style: preserve-3d; transition: transform .7s cubic-bezier(.3,.7,.2,1); }
+#deck.read .flipper { transform: rotateY(180deg); }
+.flipper > * { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.back { position: absolute; inset: 0; transform: rotateY(180deg); background: #e9dfc9; color: #1d1915; padding: 6cqw; display: flex; flex-direction: column;
+  border-radius: 2px; overflow: hidden; box-shadow: inset 0 0 0 1px #0002, inset 0 0 12cqw #7a5a2a26; }
+.back h3 { margin: 0; font: 700 6.2cqw/1.05 var(--serif); letter-spacing: -.01em; }
+.back .sub { font: italic 3.8cqw var(--serif); margin-top: 1cqw; opacity: .8; }
+.back .cols { flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 5cqw; margin-top: 4cqw; border-top: .5cqw solid #1d1915; padding-top: 3cqw; min-height: 0; overflow: hidden; }
+.back .cols b { display: block; font: 600 2.9cqw var(--mono); letter-spacing: .16em; text-transform: uppercase; margin-bottom: 1.6cqw; }
+.back ol { margin: 0; padding: 0; list-style: none; font: 3.3cqw/1.28 var(--serif); }
+.back li { display: flex; gap: 1.6cqw; margin-bottom: .9cqw; }
+.back li i { font: 600 2.6cqw var(--mono); font-style: normal; opacity: .6; padding-top: .5cqw; flex: none; width: 4.4cqw; }
+.back li.demo { font-weight: 700; }
+.back .note { font: italic 3.2cqw/1.3 var(--serif); opacity: .75; margin-top: 2cqw; }
+.back .foot { font: 600 2.7cqw var(--mono); letter-spacing: .1em; text-transform: uppercase; display: flex; justify-content: space-between; gap: 3cqw;
+  border-top: .3cqw solid #1d191566; padding-top: 2cqw; margin-top: 2cqw; }
+#dim { position: absolute; inset: 0; background: #000b; opacity: 0; pointer-events: none; transition: opacity .4s; z-index: 8; }
+#deck.read #dim { opacity: 1; pointer-events: auto; }
+#flipbtn { position: absolute; left: calc(var(--dcx) + var(--dd) * .31); top: calc(var(--dcy) + var(--dd) * .33); width: 56px; height: 56px; border-radius: 50%;
+  z-index: 5; display: grid; place-items: center; color: #fff; font: 700 21px var(--serif); transition: transform .2s; }
+#flipbtn:active { transform: scale(.92); }
+#flipbtn small { position: absolute; right: 9px; top: 6px; font: 11px var(--mono); opacity: .8; }
+#lucky { position: absolute; right: 12px; top: max(10px, env(safe-area-inset-top)); z-index: 3; border-radius: 99px; padding: 9px 13px;
+  font: 600 10.5px var(--mono); letter-spacing: .12em; text-transform: uppercase; color: #efe7da; }
 #discwrap { position: absolute; left: calc(var(--dcx) - var(--dd) / 2); top: calc(var(--dcy) - var(--dd) / 2); width: var(--dd); height: var(--dd);
   z-index: 2; perspective: 1500px; transition: transform .8s cubic-bezier(.2,.75,.2,1); touch-action: none; }
 #disc { position: relative; width: 100%; height: 100%; filter: drop-shadow(0 22px 30px #000b); --lab: var(--label); }
 #disc.b { --lab: color-mix(in oklab, var(--label) 72%, #1a1410); }
 #disc svg, #armsvg { width: 100%; height: 100%; overflow: visible; display: block; }
 #sheen { position: absolute; inset: 0; border-radius: 50%; pointer-events: none; mix-blend-mode: screen;
-  background: conic-gradient(from 25deg, #fff0 0 6%, #ffffff2b 11%, #fff0 17% 56%, #ffffff20 61%, #fff0 67%);
+  background: conic-gradient(from var(--sh, 25deg), #fff0 0 6%, #ffffff2b 11%, #fff0 17% 56%, #ffffff20 61%, #fff0 67%);
   -webkit-mask: radial-gradient(circle, #0000 34%, #000 35%); mask: radial-gradient(circle, #0000 34%, #000 35%); }
 .band { fill: none; stroke: transparent; pointer-events: stroke; cursor: pointer; transition: stroke .4s; }
 .band.on { stroke: color-mix(in oklab, var(--label) 30%, transparent); }
 #armsvg { position: absolute; left: calc(var(--dcx) - var(--dd) / 2); top: calc(var(--dcy) - var(--dd) / 2); width: var(--dd); height: var(--dd);
-  z-index: 4; pointer-events: none; filter: drop-shadow(-7px 12px 7px #000b); }
+  z-index: 4; pointer-events: none; filter: drop-shadow(-7px 12px 7px #000b); transition: filter .25s; }
+#armsvg.lift { filter: drop-shadow(-16px 26px 12px #0009); }
+#armgrip { pointer-events: all; cursor: grab; touch-action: none; }
 
 #back { position: absolute; left: 14px; top: max(14px, env(safe-area-inset-top)); z-index: 6; border-radius: 99px;
   font: 11px var(--mono); letter-spacing: .14em; text-transform: uppercase; color: #efe7da; padding: 11px 15px; }
@@ -175,7 +202,16 @@ body.open #deck { opacity: 1; pointer-events: auto; }
 #fact { margin: 12px 0 0; padding: 12px 14px; border-radius: 18px; background: #00000030; box-shadow: inset 0 1px 3px #0006, 0 1px 0 #ffffff1a; }
 #fact b { display: block; font: 600 10px var(--mono); letter-spacing: .2em; text-transform: uppercase; color: #cfc5b8; margin-bottom: 5px; }
 #fact span { font-size: 15.5px; line-height: 1.38; color: #f3ece0; text-wrap: pretty; }
-#fact:empty, #fact.none { display: none; }
+#fact.none { display: none; }
+#fact { cursor: pointer; }
+#fact em { float: right; font: 10px var(--mono); font-style: normal; letter-spacing: .1em; color: #cfc5b8; }
+#more { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; margin-top: 10px; padding: 10px; border-radius: 99px;
+  font: 600 11px var(--mono); letter-spacing: .14em; text-transform: uppercase; color: #e6ddd0; background: #00000030; box-shadow: inset 0 1px 3px #0006, 0 1px 0 #ffffff1a; }
+#more::after { content: "⌄"; font-size: 15px; line-height: 1; transform: translateY(-3px); transition: transform .3s; }
+#panel.full #more::after { transform: rotate(180deg) translateY(-2px); }
+#tracks { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .45s cubic-bezier(.2,.8,.2,1); }
+#tracks > div { overflow: hidden; min-height: 0; }
+#panel.full #tracks { grid-template-rows: 1fr; }
 </style>
 </head>
 <body>
@@ -189,6 +225,7 @@ body.open #deck { opacity: 1; pointer-events: auto; }
 </svg>
 
 <section id="browse">
+  <button id="lucky" class="glass">✦ здивуй</button>
   <header><h1>Платівки</h1><p id="sub"></p></header>
   <div id="crate"></div>
   <div id="info"><div class="no"></div><h2></h2><div class="al"></div><div class="meta"></div><div class="tip">потягни платівку вправо →</div></div>
@@ -237,19 +274,25 @@ body.open #deck { opacity: 1; pointer-events: auto; }
         <circle cx="30" cy="0" r="1.9" fill="url(#brass)" stroke="#3a332a" stroke-width=".4"/><path d="M28.6 0 h2.8" stroke="#3a332a" stroke-width=".5"/>
         <path d="M33 -8 L44 -19 q2 -2 4.5 -.8" fill="none" stroke="url(#brass)" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
         <path d="M0 -1.4 h-5 M0 1.4 h-5" stroke="#b33a2c" stroke-width=".8"/>
+        <circle id="armgrip" cx="20" cy="-2" r="30" fill="transparent"/>
       </g>
     </g>
   </svg>
+  <div id="dim"></div>
+  <button id="flipbtn" class="glass" aria-label="Перевернути платівку">B<small>↻</small></button>
   <button id="back" class="glass">← до ящика</button>
   <div id="panel" class="glass deep">
     <div class="head">
       <div class="ttl"><div class="no"></div><h2></h2><div class="al"></div><div class="meta"></div></div>
       <button id="playbtn" class="glass" aria-label="Грати"><svg viewBox="0 0 24 24"><path class="pl" d="M8 5v14l11-7z"/><path class="pa" d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg></button>
     </div>
-    <div id="seg"><button data-s="A">Сторона A</button><button data-s="B">Сторона B</button></div>
-    <ol id="moments"></ol>
-    <div id="fact"><b>Історія</b><span></span></div>
-    <p id="hint"></p>
+    <div id="fact"><b>Історія <em></em></b><span></span></div>
+    <button id="more">Доріжки</button>
+    <div id="tracks"><div>
+      <div id="seg"><button data-s="A">Сторона A</button><button data-s="B">Сторона B</button></div>
+      <ol id="moments"></ol>
+      <p id="hint"></p>
+    </div></div>
   </div>
 </section>
 
@@ -291,7 +334,7 @@ function face(r) {
   g.append(el("div", "g-shape"), top, a, el("div", "g-album", r.album === r.artist ? "" : r.album), foot);
   f.append(g);
   const img = new Image(); img.alt = ""; img.draggable = false; f.append(img);
-  const tries = [`covers/${r.n}.jpg`]; if (r.cover) tries.push(r.cover);
+  const tries = r.cover ? [r.cover] : [];
   f.load = () => { f.load = () => {}; next(); };
   function next() {
     const src = tries.shift(); if (!src) return;
@@ -346,7 +389,7 @@ function size() {
     st.setProperty("--pl", Math.min(pl, w - pw - 12) + "px"); st.setProperty("--pw", pw + "px");
     st.setProperty("--pt", "50%"); st.setProperty("--pb", "auto"); st.setProperty("--ptf", "translateY(-50%)");
   } else {
-    dd = Math.min(w * .92, h * .46); dcx = w * .48; dcy = 62 + dd / 2; ss = dd * .6; scx = w * .23; scy = dcy + dd * .43;
+    dd = Math.min(w * .92, h * .46); dcx = w * .48; dcy = 62 + dd / 2; ss = dd * .58; scx = w * .27; scy = dcy + dd * .56;
     st.setProperty("--pl", "10px"); st.setProperty("--pw", (w - 20) + "px");
     st.setProperty("--pt", "auto"); st.setProperty("--pb", "max(10px, env(safe-area-inset-bottom))"); st.setProperty("--ptf", "none");
   }
@@ -412,6 +455,7 @@ let drag = null;
 const frontNode = () => nodes[list[clamp(Math.round(pos), 0, list.length - 1)]];
 crate.addEventListener("pointerdown", e => { crate.setPointerCapture(e.pointerId);
   const s = e.target.closest(".sleeve");
+  lucky = null;
   drag = { y: e.clientY, x: e.clientX, p: pos, mode: null, front: !!s && (s === frontNode() || s === peek), lm: 0, v: 0, lt: e.timeStamp }; });
 crate.addEventListener("pointermove", e => { if (!drag) return;
   const dy = e.clientY - drag.y, dx = e.clientX - drag.x;
@@ -449,8 +493,11 @@ ruler.addEventListener("pointerup", () => scrub = false);
 const audio = new Audio(); audio.preload = "auto";
 /* geometry in record units (radius = 100). The pivot of the arm is out of frame, above the record. */
 const OUT = 96, IN = 42, PX = 60, PY = -170, TIPX = 126 + 26 * Math.cos(20 * Math.PI / 180), TIPY = 26 * Math.sin(20 * Math.PI / 180);
-const ARM = Math.hypot(TIPX, TIPY), OFF = Math.atan2(TIPY, TIPX) * 180 / Math.PI, REST = 47;
+const ARM = Math.hypot(TIPX, TIPY), OFF = Math.atan2(TIPY, TIPX) * 180 / Math.PI;
 const PD = Math.hypot(PX, PY), BASE = Math.atan2(-PY, -PX) * 180 / Math.PI;
+const alphaFor = r => Math.acos(clamp((PD * PD + ARM * ARM - r * r) / (2 * PD * ARM), -1, 1)) * 180 / Math.PI;   // arm angle that puts the stylus at radius r
+const rFor = a => Math.sqrt(PD * PD + ARM * ARM - 2 * PD * ARM * Math.cos(a * Math.PI / 180));
+const REST = alphaFor(108);                       // parked just off the edge of the record, where a finger can reach it
 let openRec = null, side = "A", cur = -1, curUrl = "", spinning = false, armed = false, landed = false, flipping = false;
 let speed = 0, angle = 0, armA = REST, dropT = 0, hidden = null;
 const disc = $("#disc"), dwrap = $("#discwrap"), dsleeve = $("#dsleeve"), deck = $("#deck");
@@ -472,6 +519,8 @@ function renderSide() {
   });
   if (!N) { const li = el("li", "none"); li.append(el("b", "", side), el("span", "", "Цю сторону можна почути тільки з голки.")); ol.append(li); }
   $("#lblSide").textContent = side; disc.classList.toggle("b", side === "B");
+  $("#flipbtn").firstChild.textContent = side === "A" ? "B" : "A";
+  $("#more").textContent = "Доріжки · сторона " + side;
   [...$("#seg").children].forEach(b => b.classList.toggle("on", b.dataset.s === side));
   mark();
 }
@@ -489,10 +538,9 @@ function openDeck(r, from) {
   $("#hint").textContent = !any ? "Цієї платівки немає в жодній фонотеці."
     : r.real ? "Доріжки саме з цього видання" + (r.press ? ": " + r.press : "") + "."
     : "Найвідоміше від виконавця — на самій платівці може бути інша добірка.";
-  const fact = (window.FACTS || {})[r.n];
-  $("#fact").classList.toggle("none", !fact); $("#fact span").textContent = fact || "";
+  showFact(r); $("#panel").classList.remove("full"); readSleeve(false); requestMotion();
   paint(r);
-  dsleeve.textContent = ""; const f = face(r); dsleeve.append(f); f.load();
+  dsleeve.textContent = ""; const f = face(r), fl = el("div", "flipper"); fl.append(f, backOf(r)); dsleeve.append(fl); f.load();
   disc.style.transition = "none"; disc.style.transform = "";
   renderSide(); setBtn();
 
@@ -508,8 +556,45 @@ function openDeck(r, from) {
   setTimeout(() => deck.classList.remove("flying"), 260);
   hidden = from; from.style.visibility = "hidden"; pull = pullTo = 0; dirty = true;
 }
+/* the back of the sleeve: what is really on each side */
+function backOf(r) {
+  const b = el("div", "back"), cols = el("div", "cols");
+  b.append(el("h3", "", r.artist)); if (r.album !== r.artist) b.append(el("div", "sub", r.album));
+  for (const L of ["A", "B"]) {
+    const demo = new Set(r.sides[L].map(m => m.title.toLowerCase())), titles = r.list ? r.list[L] : r.sides[L].map(m => m.title);
+    const col = el("div"), ol = el("ol"); col.append(el("b", "", "Сторона " + L), ol);
+    titles.slice(0, 12).forEach((t, i) => { const li = el("li", [...demo].some(d => t.toLowerCase().startsWith(d)) ? "demo" : ""); li.append(el("i", "", L + (i + 1)), el("span", "", t.split(" = ")[0])); ol.append(li); });
+    if (!titles.length) ol.append(el("li", "", "—"));
+    cols.append(col);
+  }
+  b.append(cols);
+  if (!r.list) b.append(el("div", "note", r.sides.A.length + r.sides.B.length ? "Точного переліку доріжок цього видання в каталогах немає — тут те, що можна послухати." : "Цього видання немає в каталогах."));
+  const foot = el("div", "foot"); foot.append(el("span", "", r.press || [r.year, r.country].filter(Boolean).join(" · ")), el("span", "", "№ " + pad(r.n))); b.append(foot);
+  return b;
+}
+function readSleeve(on) {                         // pick the sleeve up off the table and turn it over
+  deck.classList.toggle("read", on);
+  if (!on) { dsleeve.style.transform = ""; return; }
+  const ss = dsleeve.offsetWidth, k = Math.min(innerWidth * .92, innerHeight * .8) / ss;
+  dsleeve.style.transform = `translate(${innerWidth / 2 - dsleeve.offsetLeft - ss / 2}px,${innerHeight / 2 - dsleeve.offsetTop - ss / 2}px) scale(${k}) rotate(0deg)`;
+}
+dsleeve.onclick = () => readSleeve(!deck.classList.contains("read"));
+$("#dim").onclick = () => readSleeve(false);
+$("#more").onclick = () => $("#panel").classList.toggle("full");
+$("#flipbtn").onclick = () => flipTo(side === "A" ? "B" : "A");
+
+/* stories: several per record, a different one each time it is taken out; a tap shows the next */
+function showFact(r, step = 1) {
+  const F = [].concat((window.FACTS || {})[r.n] || []), box = $("#fact");
+  box.classList.toggle("none", !F.length); if (!F.length) return;
+  let i = 0; try { i = (+(localStorage.getItem("fact" + r.n) ?? -1) + step + F.length) % F.length; localStorage.setItem("fact" + r.n, i); } catch (e) {}
+  box.querySelector("span").textContent = F[i]; box.querySelector("em").textContent = F.length > 1 ? `${i + 1}/${F.length}` : "";
+}
+$("#fact").onclick = () => openRec && showFact(openRec);
+
 function closeDeck() {
   if (!openRec) return;
+  deck.classList.remove("read");
   clearTimeout(dropT); audio.pause(); stopAll();
   const a = hidden ? hidden.getBoundingClientRect() : null;
   if (a) { const acx = a.left + a.width / 2, acy = a.top + a.height / 2, ss = dsleeve.offsetWidth, dd = dwrap.offsetWidth;
@@ -596,7 +681,32 @@ const release = e => { if (!scratch) return; const sc = scratch; scratch = null;
 dwrap.addEventListener("pointerup", release); dwrap.addEventListener("pointercancel", release);
 dwrap.addEventListener("click", e => { if (noClick) { e.stopPropagation(); noClick = false; } }, true);
 
+/* the tonearm can be picked up by the headshell and set down on any groove */
+let armDrag = null;
+const grip = $("#armgrip"), armsvg = $("#armsvg");
+grip.addEventListener("pointerdown", e => { if (!openRec || flipping) return; e.stopPropagation(); grip.setPointerCapture(e.pointerId);
+  armDrag = { a: armA }; clearTimeout(dropT); audio.pause(); hiss(false); armsvg.classList.add("lift"); tick(); });
+grip.addEventListener("pointermove", e => { if (!armDrag) return;
+  const b = dwrap.getBoundingClientRect(), ux = (e.clientX - b.left - b.width / 2) / (b.width / 2) * 100, uy = (e.clientY - b.top - b.height / 2) / (b.height / 2) * 100;
+  armDrag.a = clamp(BASE - Math.atan2(uy - PY, ux - PX) * 180 / Math.PI, alphaFor(IN + 2), REST + 4); });
+const armDrop = () => { if (!armDrag) return; const a = armDrag.a; armDrag = null; armsvg.classList.remove("lift");
+  const r = rFor(a), T = tracks();
+  if (r > OUT + 1) { stopAll(); return; }         // put back on its rest
+  tick(); navigator.vibrate?.(12);
+  if (!T.length) { armed = landed = spinning = true; cur = -1; hiss(true); setBtn(); return; }
+  const w = (OUT - IN) / T.length, k = clamp(Math.floor((OUT - r) / w), 0, T.length - 1), p = clamp((OUT - r - w * k) / w, 0, .96);
+  const m = T[k]; cur = k; armed = landed = spinning = true; audio.muted = false;
+  const seek = () => { audio.currentTime = p * (audio.duration || 30); audio.play().catch(() => {}); };
+  if (curUrl !== m.url) { curUrl = m.url; audio.src = m.url; audio.play().catch(() => {}); audio.addEventListener("loadedmetadata", seek, { once: true }); } else seek();
+  hiss(true); mark(); setBtn(); };
+grip.addEventListener("pointerup", armDrop); grip.addEventListener("pointercancel", armDrop);
+function tick() {                                 // the little thump of a stylus leaving or meeting the record
+  if (!ac) return; const o = ac.createOscillator(), g = ac.createGain(); o.type = "triangle"; o.frequency.value = 85;
+  g.gain.setValueAtTime(.5, ac.currentTime); g.gain.exponentialRampToValueAtTime(.001, ac.currentTime + .09);
+  o.connect(g).connect(ac.destination); o.start(); o.stop(ac.currentTime + .1); }
+
 function armTarget() {
+  if (armDrag) return armDrag.a;
   if (!openRec || !armed) return REST;
   let r = 88;
   const N = tracks().length;
@@ -619,6 +729,29 @@ function unlock() {
 }
 function hiss(on) { if (hissGain) hissGain.gain.setTargetAtTime(on ? .5 : 0, ac.currentTime, .25); }
 
+/* ── "surprise me": the button, or a shake of the phone, riffles to a random record and draws it out ── */
+let lucky = null, motionAsked = false, lastShake = 0;
+function surprise() {
+  if (list.length < 2) return;
+  if (openRec) { closeDeck(); setTimeout(surprise, 700); return; }
+  let k; do k = Math.floor(Math.random() * list.length); while (k === Math.round(pos));
+  lucky = k; go(k);
+}
+$("#lucky").onclick = () => { requestMotion(); surprise(); };
+function requestMotion() {                        // iOS only hands out motion data after a tap and a yes from the user
+  if (motionAsked) return; motionAsked = true;
+  const on = () => { addEventListener("devicemotion", onMotion); addEventListener("deviceorientation", onTilt); };
+  const DM = window.DeviceMotionEvent, DO = window.DeviceOrientationEvent;
+  if (DM && DM.requestPermission) Promise.all([DM.requestPermission(), DO && DO.requestPermission ? DO.requestPermission() : "granted"])
+    .then(r => { if (r[0] === "granted") on(); }).catch(() => {});
+  else on();
+}
+if (!(window.DeviceMotionEvent && DeviceMotionEvent.requestPermission)) requestMotion();
+function onMotion(e) { const a = e.acceleration; if (!a || a.x == null) return;
+  if (Math.hypot(a.x, a.y, a.z) > 22 && performance.now() - lastShake > 1600) { lastShake = performance.now(); navigator.vibrate?.(30); surprise(); } }
+function onTilt(e) { if (e.gamma == null) return; const st = document.documentElement.style;     // light slides across glass and vinyl as the phone tilts
+  st.setProperty("--gx", clamp(50 + e.gamma * 1.4, 0, 100).toFixed(1) + "%"); st.setProperty("--sh", (25 + e.gamma * 1.1).toFixed(1) + "deg"); }
+
 /* ── one loop for everything that moves ── */
 let last = performance.now();
 const spinG = $("#spin"), armG = $("#arm");
@@ -626,6 +759,7 @@ function frame(t) {
   const dt = Math.min(200, t - last); last = t;
   if (!drag && pos !== target) { pos += (target - pos) * (1 - Math.pow(.002, dt / 420)); if (Math.abs(target - pos) < .002) pos = target; dirty = true; }
   if (!(drag && drag.mode === "pull") && pull !== pullTo) { pull += (pullTo - pull) * Math.min(1, dt / 110); if (Math.abs(pull - pullTo) < .004) pull = pullTo; dirty = true; }
+  if (lucky != null && !drag && pos === target) { pullTo = 1; if (pull > .97) { const n = frontNode(); lucky = null; openDeck(R[n.idx], n); } }
   if (dirty) { dirty = false; layout(); }
   if (scratch && scratch.on) {                    // the finger is in charge: sound follows the hand
     if (t - scratch.t > 70) scratch.vel *= .6;
@@ -637,7 +771,7 @@ function frame(t) {
     if (landed && !audio.paused) audio.playbackRate = clamp(speed / 200, .3, 1);
   }
   spinG.setAttribute("transform", `rotate(${angle.toFixed(2)})`);
-  armA += (armTarget() - armA) * Math.min(1, dt / 330);
+  armA += (armTarget() - armA) * (armDrag ? 1 : Math.min(1, dt / 330));
   armG.setAttribute("transform", `translate(${PX} ${PY}) rotate(${(BASE - armA - OFF).toFixed(2)})`);
   requestAnimationFrame(frame);
 }

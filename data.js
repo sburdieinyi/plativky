@@ -30,6 +30,23 @@ window.RECORDS = [
      "url": "audio/1-B2.mp3"
     }
    ]
+  },
+  "list": {
+   "A": [
+    "The Lady Is a Tramp",
+    "Too Darn Hot",
+    "Lorelei",
+    "Mack the Knife",
+    "How High the Moon"
+   ],
+   "B": [
+    "Them There Eyes",
+    "Dream a Little Dream of Me",
+    "Tea for Two",
+    "I’m Beginning to See the Light",
+    "Ain’t Misbehavin’",
+    "On the Sunny Side of the Street"
+   ]
   }
  },
  {
@@ -68,6 +85,23 @@ window.RECORDS = [
      "url": "audio/2-B2.mp3"
     }
    ]
+  },
+  "list": {
+   "A": [
+    "Lover Man (Oh, Where Can You Be)",
+    "Don’t Explain",
+    "Solitude",
+    "Easy Living",
+    "Good Morning Heartache",
+    "Crazy He Calls"
+   ],
+   "B": [
+    "God Bless the Child",
+    "That Ole Devil Called Love",
+    "Them There Eyes",
+    "You’re My Thrill",
+    "Ain’t Nobody’s Business If I Do"
+   ]
   }
  },
  {
@@ -100,6 +134,21 @@ window.RECORDS = [
      "by": "Michael Jackson",
      "url": "audio/3-B2.mp3"
     }
+   ]
+  },
+  "list": {
+   "A": [
+    "Wanna Be Startin' Somethin' = Трябва Да Започнеш Нещо",
+    "Baby Be Mine = Скъпа, Бъди Моя",
+    "The Girl Is Mine = Тя Е Моя",
+    "Thriller = Трилър"
+   ],
+   "B": [
+    "Beat It = Махай Се",
+    "Billie Jean = Били Джийн",
+    "Human Nature = Човешка Природа",
+    "P.Y.T. (Pretty Young Thing) = Малка Хубавице",
+    "The Lady In My Life = Жената В Моя Живот"
    ]
   }
  },
@@ -215,6 +264,16 @@ window.RECORDS = [
      "url": "audio/6-B2.mp3"
     }
    ]
+  },
+  "list": {
+   "A": [
+    "Rocket Man",
+    "Goodbye Yellow Brick Road"
+   ],
+   "B": [
+    "Crocodile Rock",
+    "Daniel"
+   ]
   }
  },
  {
@@ -269,6 +328,21 @@ window.RECORDS = [
      "url": "audio/8-B2.mp3"
     }
    ]
+  },
+  "list": {
+   "A": [
+    "Bridges",
+    "If You Went Away",
+    "Triste",
+    "The Day It Rained"
+   ],
+   "B": [
+    "A Little Tear",
+    "Courage",
+    "Roses and Roses",
+    "Someone to Light Up My Life",
+    "I Live to Love You"
+   ]
   }
  },
  {
@@ -301,6 +375,18 @@ window.RECORDS = [
      "by": "matt pond PA",
      "url": "audio/9-B2.mp3"
     }
+   ]
+  },
+  "list": {
+   "A": [
+    "Planetenwind"
+   ],
+   "B": [
+    "Zeitmaschine",
+    "Cassiopeia",
+    "Jumbo",
+    "Sturmglocke",
+    "Supernova"
    ]
   }
  },
@@ -416,6 +502,22 @@ window.RECORDS = [
      "url": "audio/12-B2.mp3"
     }
    ]
+  },
+  "list": {
+   "A": [
+    "Live in London (Introduction)",
+    "Skyline Pigeon",
+    "Border Song",
+    "Honky Cat",
+    "Love Song"
+   ],
+   "B": [
+    "Crocodile Rock",
+    "Live in New York (Funeral for a Friend)",
+    "Rocket Man",
+    "Bennie and the Jets",
+    "Take Me to the Pilot"
+   ]
   }
  },
  {
@@ -460,6 +562,14 @@ window.RECORDS = [
      "url": "audio/14-B1.mp3"
     }
    ]
+  },
+  "list": {
+   "A": [
+    "I’m Gonna Let My Heart Do the Walking"
+   ],
+   "B": [
+    "Early Morning Love"
+   ]
   }
  },
  {
@@ -497,6 +607,26 @@ window.RECORDS = [
      "by": "Édith Piaf",
      "url": "audio/15-B2.mp3"
     }
+   ]
+  },
+  "list": {
+   "A": [
+    "Milord",
+    "Je sais comment",
+    "Mon manège à moi",
+    "La Foule",
+    "Les Amants d’un jour",
+    "La Goualante du pauvre Jean",
+    "Le \"Ça ira\""
+   ],
+   "B": [
+    "Non, je ne regrette rien",
+    "Les Mots d’amour",
+    "Le Billard électrique",
+    "Mon dieu",
+    "À quoi ça sert l’amour",
+    "La Belle Histoire d’amour",
+    "Les Blouses blanches"
    ]
   }
  },
@@ -536,6 +666,23 @@ window.RECORDS = [
      "url": "audio/16-B2.mp3"
     }
    ]
+  },
+  "list": {
+   "A": [
+    "SOS",
+    "Mamma Mia",
+    "Hey, Hey Helen",
+    "Tropical Loveland",
+    "Man in the Middle",
+    "Bang-a-Boomerang"
+   ],
+   "B": [
+    "I Do, I Do, I Do, I Do, I Do",
+    "Rock Me",
+    "Intermezzo No. 1",
+    "I’ve Been Waiting for You",
+    "So Long"
+   ]
   }
  },
  {
@@ -568,6 +715,20 @@ window.RECORDS = [
      "by": "Ray Conniff",
      "url": "audio/17-B2.mp3"
     }
+   ]
+  },
+  "list": {
+   "A": [
+    "Emotion / How Deep Is Your Love",
+    "How Can You Mend a Broken Heart",
+    "Save Me, Save Me",
+    "Night Fever / Stayin' Alive"
+   ],
+   "B": [
+    "I Just Want to Be Your Everything",
+    "Just the Way You Are",
+    "You Light Up My Life",
+    "Love Theme From \"A Star Is Born\""
    ]
   }
  },
@@ -607,6 +768,21 @@ window.RECORDS = [
      "url": "audio/18-B2.mp3"
     }
    ]
+  },
+  "list": {
+   "A": [
+    "Keep on Ridin'",
+    "Flyin' High",
+    "Roller",
+    "Free 'n' Easy",
+    "Illusion"
+   ],
+   "B": [
+    "Free Me",
+    "Cheat 'n' Lie",
+    "The Dance",
+    "Choices"
+   ]
   }
  },
  {
@@ -645,6 +821,24 @@ window.RECORDS = [
      "url": "audio/19-B2.mp3"
     }
    ]
+  },
+  "list": {
+   "A": [
+    "I Can't Explain",
+    "Substitute",
+    "Happy Jack",
+    "I Can See for Miles",
+    "Pictures of Lily",
+    "My Generation"
+   ],
+   "B": [
+    "Anyway, Anyhow, Anywhere",
+    "Pinball Wizard",
+    "A Legal Matter",
+    "Boris the Spider",
+    "Magic Bus",
+    "The Kids Are Alright"
+   ]
   }
  },
  {
@@ -682,6 +876,25 @@ window.RECORDS = [
      "by": "George Harrison",
      "url": "audio/20-B2.mp3"
     }
+   ]
+  },
+  "list": {
+   "A": [
+    "Something",
+    "If I Needed Someone",
+    "Here Comes the Sun",
+    "Taxman",
+    "Think for Yourself",
+    "For You Blue",
+    "While My Guitar Gently Weeps"
+   ],
+   "B": [
+    "My Sweet Lord",
+    "Give Me Love (Give Me Peace on Earth)",
+    "You",
+    "Bangla Desh",
+    "Dark Horse",
+    "What Is Life"
    ]
   }
  },
@@ -797,6 +1010,23 @@ window.RECORDS = [
      "url": "audio/23-B2.mp3"
     }
    ]
+  },
+  "list": {
+   "A": [
+    "The Christian's Testimony",
+    "It Is No Secret",
+    "Move on Up a Little Higher",
+    "The Upper Room",
+    "God Is So Good"
+   ],
+   "B": [
+    "It Don't Cost Very Much",
+    "Summertime",
+    "Just a Little While to Stay Here",
+    "The Lord's Prayer",
+    "Nobody Knows the Trouble I've Seen",
+    "Down by the Riverside"
+   ]
   }
  },
  {
@@ -834,6 +1064,24 @@ window.RECORDS = [
      "by": "Mahalia Jackson",
      "url": "audio/24-B2.mp3"
     }
+   ]
+  },
+  "list": {
+   "A": [
+    "Consider Me",
+    "Nobody Knows the Trouble I've Seen",
+    "If You Just Keep Still",
+    "I Walked Into the Garden",
+    "A City Called Heaven",
+    "Get Away Jordan"
+   ],
+   "B": [
+    "He's My Light",
+    "Run All the Way",
+    "In the Upper Room",
+    "I Believe",
+    "Amazing Grace",
+    "It Is no Secret"
    ]
   }
  },
@@ -873,6 +1121,20 @@ window.RECORDS = [
      "url": "audio/25-B2.mp3"
     }
    ]
+  },
+  "list": {
+   "A": [
+    "No One Gets the Prize",
+    "I Ain’t Been Licked",
+    "All for One",
+    "The Boss"
+   ],
+   "B": [
+    "Once in the Morning",
+    "It’s My House",
+    "Sparkle",
+    "I’m in the World"
+   ]
   }
  },
  {
@@ -910,6 +1172,24 @@ window.RECORDS = [
      "by": "The Kinks",
      "url": "audio/26-B2.mp3"
     }
+   ]
+  },
+  "list": {
+   "A": [
+    "Days",
+    "So Mystifying",
+    "I’m on an Island",
+    "Don’t You Fret",
+    "Just Can’t Go to Sleep",
+    "Sittin’ on My Sofa"
+   ],
+   "B": [
+    "Things Are Getting Better",
+    "Come On Now",
+    "I Need You",
+    "Long Tall Shorty",
+    "Too Much Monkey Business",
+    "Got Love If You Want It"
    ]
   }
  },
@@ -965,6 +1245,20 @@ window.RECORDS = [
      "url": "audio/28-B2.mp3"
     }
    ]
+  },
+  "list": {
+   "A": [
+    "Hot Stuff",
+    "Hand of Fate",
+    "Cherry Oh Baby",
+    "Memory Motel"
+   ],
+   "B": [
+    "Hey Negrita",
+    "Melody",
+    "Fool to Cry",
+    "Crazy Mama"
+   ]
   }
  },
  {
@@ -992,6 +1286,14 @@ window.RECORDS = [
      "by": "Modern Talking",
      "url": "audio/29-B1.mp3"
     }
+   ]
+  },
+  "list": {
+   "A": [
+    "Cheri, Cheri Lady (Special dance version)"
+   ],
+   "B": [
+    "Cheri, Cheri Lady (instrumental)"
    ]
   }
  },
@@ -1031,6 +1333,22 @@ window.RECORDS = [
      "url": "audio/30-B2.mp3"
     }
    ]
+  },
+  "list": {
+   "A": [
+    "Anna",
+    "Azzurra malinconia",
+    "Una donna come te",
+    "Mi piacerebbe (andare al mare... al lunedì)",
+    "Il cielo"
+   ],
+   "B": [
+    "C'est Venice",
+    "Buonanotte",
+    "Come mai?...",
+    "Vivo",
+    "Mademoiselle ça va"
+   ]
   }
  },
  {
@@ -1068,6 +1386,28 @@ window.RECORDS = [
      "by": "The Beatles",
      "url": "audio/31-B2.mp3"
     }
+   ]
+  },
+  "list": {
+   "A": [
+    "Come Together",
+    "Something",
+    "Maxwell’s Silver Hammer",
+    "Oh! Darling",
+    "Octopus’s Garden",
+    "I Want You (She’s So Heavy)"
+   ],
+   "B": [
+    "Here Comes the Sun",
+    "Because",
+    "You Never Give Me Your Money",
+    "Sun King",
+    "Mean Mr. Mustard",
+    "Polythene Pam",
+    "She Came In Through the Bathroom Window",
+    "Golden Slumbers",
+    "Carry That Weight",
+    "The End"
    ]
   }
  },
@@ -1183,6 +1523,22 @@ window.RECORDS = [
      "url": "audio/34-B2.mp3"
     }
    ]
+  },
+  "list": {
+   "A": [
+    "Комарово",
+    "Белая дверь",
+    "Ожидание любви",
+    "Голос",
+    "Наша эра"
+   ],
+   "B": [
+    "Кленовый лист",
+    "Мальчик с девочкой дружил",
+    "Костер",
+    "Сеньорита грация",
+    "Секундомер"
+   ]
   }
  },
  {
@@ -1258,6 +1614,29 @@ window.RECORDS = [
      "by": "Анна Герман",
      "url": "audio/36-B2.mp3"
     }
+   ]
+  },
+  "list": {
+   "A": [
+    "Когда цвели сады",
+    "Надежда",
+    "Весна",
+    "Гори, гори моя звезда",
+    "Я жду весну",
+    "Случайность",
+    "Возвращение романса",
+    "Вы хотели мне что-то сказать",
+    "Выхожу один я на дорогу"
+   ],
+   "B": [
+    "Кажется",
+    "Не забытый мотив",
+    "Осенняя песня",
+    "Письмо Шопену",
+    "Последняя встреча",
+    "Сумерки",
+    "Танцующие Эвридики",
+    "Я люблю танцевать"
    ]
   }
  },
@@ -1399,6 +1778,23 @@ window.RECORDS = [
      "url": "audio/42-B2.mp3"
     }
    ]
+  },
+  "list": {
+   "A": [
+    "People",
+    "Second Hand Rose",
+    "Why Did I Choose You",
+    "He Touched Me",
+    "Free Again",
+    "Don't Rain on My Parade"
+   ],
+   "B": [
+    "My Coloring Book",
+    "Sam, You Made the Pants Too Long",
+    "My Man",
+    "Gotta Move",
+    "Happy Days Are Here Again"
+   ]
   }
  },
  {
@@ -1436,6 +1832,22 @@ window.RECORDS = [
      "by": "Tony Bennett",
      "url": "audio/43-B2.mp3"
     }
+   ]
+  },
+  "list": {
+   "A": [
+    "It’s De‐Lovely",
+    "Night and Day",
+    "Love for Sale",
+    "Do I Love You",
+    "I Concentrate on You"
+   ],
+   "B": [
+    "I Get a Kick Out of You",
+    "So in Love",
+    "Let’s Do It",
+    "Just One of Those Things",
+    "Dream Dancing"
    ]
   }
  },
@@ -1529,6 +1941,30 @@ window.RECORDS = [
      "url": "audio/46-B2.mp3"
     }
    ]
+  },
+  "list": {
+   "A": [
+    "Роботы",
+    "Ne2Da?",
+    "Фарыфуры",
+    "Говорящие головы",
+    "Хозяин леса",
+    "Порвав поводок",
+    "Сгораю",
+    "Сохрани мою речь",
+    "Come$ome All (Shoom Remix)"
+   ],
+   "B": [
+    "абв&эюя",
+    "Старые шрамы",
+    "Снайпер",
+    "Иордан",
+    "220",
+    "М",
+    "Hard Reboot",
+    "Хард Ребут (Rusted Remix)",
+    "Порвав поводок (Raskar Remix)"
+   ]
   }
  },
  {
@@ -1566,6 +2002,30 @@ window.RECORDS = [
      "by": "Noize MC",
      "url": "audio/47-B2.mp3"
     }
+   ]
+  },
+  "list": {
+   "A": [
+    "Роботы",
+    "Ne2Da?",
+    "Фарыфуры",
+    "Говорящие головы",
+    "Хозяин леса",
+    "Порвав поводок",
+    "Сгораю",
+    "Сохрани мою речь",
+    "Come$ome All (Shoom Remix)"
+   ],
+   "B": [
+    "абв&эюя",
+    "Старые шрамы",
+    "Снайпер",
+    "Иордан",
+    "220",
+    "М",
+    "Hard Reboot",
+    "Хард Ребут (Rusted Remix)",
+    "Порвав поводок (Raskar Remix)"
    ]
   }
  },
@@ -1675,6 +2135,28 @@ window.RECORDS = [
      "url": "audio/51-B2.mp3"
     }
    ]
+  },
+  "list": {
+   "A": [
+    "She Loves You",
+    "From Me to You",
+    "We Can Work It Out",
+    "Help!",
+    "Michelle",
+    "Yesterday",
+    "I Feel Fine",
+    "Yellow Submarine"
+   ],
+   "B": [
+    "Can't Buy Me Love",
+    "Bad Boy",
+    "Day Tripper",
+    "A Hard Day's Night",
+    "Ticket to Ride",
+    "Paperback Writer",
+    "Eleanor Rigby",
+    "I Want to Hold Your Hand"
+   ]
   }
  },
  {
@@ -1746,6 +2228,22 @@ window.RECORDS = [
      "url": "audio/53-B2.mp3"
     }
    ]
+  },
+  "list": {
+   "A": [
+    "War (Válka)",
+    "The Bells (Zvony)",
+    "Friendship Train (Vlak Přátelství)",
+    "Baby Come Close (Pojď Blíž)",
+    "I Heard It Through the Grapevine (Slyšel Jsem, Jak Se Povídá)",
+    "Let’s Get It On (Ať to Běží)"
+   ],
+   "B": [
+    "Shot Gun (Brokovnice)",
+    "Something (Něco)",
+    "Happier Than the Morning Sun (Šťastnější Než Ranní Slunce)",
+    "Living for the City (Žiji Pro Město)"
+   ]
   }
  },
  {
@@ -1784,6 +2282,21 @@ window.RECORDS = [
      "url": "audio/54-B2.mp3"
     }
    ]
+  },
+  "list": {
+   "A": [
+    "Material Girl",
+    "Angel",
+    "Like a Virgin",
+    "Over and Over",
+    "Dress You Up"
+   ],
+   "B": [
+    "Love Don’t Live Here Anymore",
+    "Shoo‐Bee‐Doo",
+    "Pretender",
+    "Stay"
+   ]
   }
  },
  {
@@ -1821,6 +2334,21 @@ window.RECORDS = [
      "by": "Алла Пугачёва",
      "url": "audio/55-B2.mp3"
     }
+   ]
+  },
+  "list": {
+   "A": [
+    "Все могут короли",
+    "Куда уходит детство",
+    "Волшебник-недоучка",
+    "Полно вокруг мудрецов"
+   ],
+   "B": [
+    "Мы не любим друг друга",
+    "Если долго мучиться",
+    "До свиданья, лето",
+    "Любовь одна виновата",
+    "Найди себе друга"
    ]
   }
  },
@@ -1964,6 +2492,21 @@ window.RECORDS = [
      "url": "audio/59-B2.mp3"
     }
    ]
+  },
+  "list": {
+   "A": [
+    "The Visitors",
+    "Head Over Heels",
+    "When All Is Said and Done",
+    "Soldiers"
+   ],
+   "B": [
+    "I Let the Music Speak",
+    "One of Us",
+    "Two for the Price of One",
+    "Slipping Through My Fingers",
+    "Like an Angel Passing Through My Room"
+   ]
   }
  },
  {
@@ -2040,6 +2583,22 @@ window.RECORDS = [
      "url": "audio/61-B2.mp3"
     }
    ]
+  },
+  "list": {
+   "A": [
+    "Dear John",
+    "Spiteful Child",
+    "Ball & Chain",
+    "Legal Boys",
+    "I Am Your Robot"
+   ],
+   "B": [
+    "Blue Eyes",
+    "Empty Garden (Hey Hey Johnny)",
+    "Princess",
+    "Where Have All the Good Times Gone?",
+    "All Quiet on the Western Front"
+   ]
   }
  },
  {
@@ -2077,6 +2636,16 @@ window.RECORDS = [
      "by": "Duke Ellington & His Orchestra",
      "url": "audio/62-B2.mp3"
     }
+   ]
+  },
+  "list": {
+   "A": [
+    "East St. Louis Toodle-Oo",
+    "Birmingham Breakdown"
+   ],
+   "B": [
+    "Rockin' in Rhythm",
+    "Twelfth Street Rag"
    ]
   }
  },
@@ -2132,6 +2701,22 @@ window.RECORDS = [
      "url": "audio/64-B2.mp3"
     }
    ]
+  },
+  "list": {
+   "A": [
+    "The Moon and the Sky",
+    "Soldier of Love",
+    "Morning Bird",
+    "Babyfather",
+    "Long Hard Road"
+   ],
+   "B": [
+    "Be That Easy",
+    "Bring Me Home",
+    "In Another Time",
+    "Skin",
+    "The Safest Place"
+   ]
   }
  },
  {
@@ -2170,6 +2755,22 @@ window.RECORDS = [
      "url": "audio/65-B2.mp3"
     }
    ]
+  },
+  "list": {
+   "A": [
+    "Rising Power",
+    "This House Is on Fire",
+    "Flick of the Switch",
+    "Nervous Shakedown",
+    "Landslide"
+   ],
+   "B": [
+    "Guns for Hire",
+    "Deep in the Hole",
+    "Bedlam in Belgium",
+    "Badlands",
+    "Brain Shake"
+   ]
   }
  },
  {
@@ -2207,6 +2808,22 @@ window.RECORDS = [
      "by": "Black",
      "url": "audio/66-B2.mp3"
     }
+   ]
+  },
+  "list": {
+   "A": [
+    "Wonderful Life",
+    "Everything's Coming Up Roses",
+    "Sometimes for the Asking",
+    "Finder",
+    "Paradise"
+   ],
+   "B": [
+    "I'm Not Afraid",
+    "I Just Grew Tired",
+    "Blue",
+    "Just Making Memories",
+    "Sweetest Smile"
    ]
   }
  },
