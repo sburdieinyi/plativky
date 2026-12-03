@@ -439,7 +439,12 @@ function describe() {
   I.children[3].textContent = [r.year, r.country, r.genre].filter(Boolean).join(" · ");
   if (!openRec) paint(r);
   [...$("#ruler").children].forEach((t, k) => t.classList.toggle("on", k === shown));
+  clearTimeout(warmT); warmT = setTimeout(() => { const m = r.sides.A[0] || r.sides.B[0]; if (m && !openRec) warm(m.url); }, 450);
 }
+/* sound is fetched ahead of the finger: the first track of the record in front, every track of the one taken out */
+let warmT = 0; const warmed = new Set();
+function warm(url) { if (warmed.has(url)) return; warmed.add(url);
+  fetch(url).then(res => res.arrayBuffer()).catch(() => warmed.delete(url)); }
 function go(k) { target = clamp(k, 0, list.length - 1); }
 
 function setFilter(key) {
@@ -551,6 +556,7 @@ function openDeck(r, from) {
   renderSide(); setBtn();
   const first = r.sides.A[0] || r.sides.B[0];
   if (first && curUrl !== first.url) { curUrl = first.url; audio.src = first.url; audio.load(); }
+  for (const L of ["A", "B"]) for (const m of r.sides[L]) warm(m.url);
 
   // the sleeve and the half-drawn record fly out of the crate: the record to the middle, the sleeve aside
   const a = from.getBoundingClientRect(), acx = a.left + a.width / 2, acy = a.top + a.height / 2;
@@ -677,9 +683,18 @@ audio.addEventListener("ended", () => { if (!openRec) return;
 $("#spin").addEventListener("click", toggle);
 $("#playbtn").onclick = toggle;
 $("#back").onclick = closeDeck;
+let sweep = null, sweepNoClick = false;
+deck.addEventListener("pointerdown", e => { sweep = null;
+  if (!openRec || deck.classList.contains("read") || e.target.closest("#armgrip") || (landed && e.target.closest("#discwrap"))) return;
+  sweep = { x: e.clientX, y: e.clientY, t: e.timeStamp }; }, true);
+addEventListener("pointerup", e => { if (!sweep) return; const dx = e.clientX - sweep.x, dy = e.clientY - sweep.y; sweep = null;
+  if (dx < 60 || dx < Math.abs(dy) * 1.4 || !openRec) return;
+  sweepNoClick = true; setTimeout(() => sweepNoClick = false, 80); closeDeck(); }, true);
+addEventListener("pointercancel", () => sweep = null);
+deck.addEventListener("click", e => { if (sweepNoClick) { e.stopPropagation(); e.preventDefault(); sweepNoClick = false; } }, true);
 [...$("#seg").children].forEach(b => b.onclick = () => flipTo(b.dataset.s));
 /* a finger on the record: with the needle down it holds, drags and scratches it; otherwise a push to the left puts it back */
-let scratch = null, noClick = false;
+let scratch = null, noClick = false, slowed = false;
 audio.preservesPitch = audio.webkitPreservesPitch = audio.mozPreservesPitch = false;     // slowing the record lowers the pitch, as it should
 const fingerAngle = e => { const b = dwrap.getBoundingClientRect(); return Math.atan2(e.clientY - b.top - b.height / 2, e.clientX - b.left - b.width / 2) * 180 / Math.PI; };
 dwrap.addEventListener("pointerdown", e => { dwrap.setPointerCapture(e.pointerId);
@@ -693,7 +708,7 @@ dwrap.addEventListener("pointermove", e => { if (!scratch || !scratch.on) return
 const release = e => { if (!scratch) return; const sc = scratch; scratch = null;
   if (!sc.on) { if (e.clientX - sc.x0 < -70) closeDeck(); return; }
   if (sc.moved > 4) { noClick = true; setTimeout(() => noClick = false, 60); }
-  speed = clamp(sc.vel, -100, 500);                // let go: the platter pulls the record back up to speed
+  slowed = true; speed = clamp(sc.vel, -100, 500);                // let go: the platter pulls the record back up to speed
   if (spinning && cur >= 0) audio.play().catch(() => {}); };
 dwrap.addEventListener("pointerup", release); dwrap.addEventListener("pointercancel", release);
 dwrap.addEventListener("click", e => { if (noClick) { e.stopPropagation(); noClick = false; } }, true);
@@ -793,7 +808,7 @@ function frame(t) {
   } else {
     speed += ((spinning ? 200 : 0) - speed) * Math.min(1, dt / 600);
     angle = (angle + speed * dt / 1000 + 360) % 360;
-    if (landed && !audio.paused) audio.playbackRate = clamp(speed / 200, .3, 1);
+    if (landed && !audio.paused) { const want = speed > 190 || !slowed ? 1 : clamp(speed / 200, .3, 1); if (want === 1) slowed = false; if (Math.abs(audio.playbackRate - want) > .02) audio.playbackRate = want; }
   }
   spinG.setAttribute("transform", `rotate(${angle.toFixed(2)})`);
   armA += (armTarget() - armA) * (armDrag ? 1 : Math.min(1, dt / (armed && !landed ? 130 : 330)));
@@ -816,12 +831,13 @@ async function keepAll(all) {
   say(); if (!todo.length) return;
   navigator.storage?.persist?.().catch(() => {});
   const worker = async () => { for (let u; (u = todo.pop());) {
+    while (openRec && (audio.readyState < 4 || audio.paused && armed && spinning)) await new Promise(r => setTimeout(r, 500));
     try { const res = await fetch(u, { cache: "no-cache" }); if (res.status === 200) { await cache.put(u, res); done++; } else failed++; } catch (e) { failed++; }
     say(); } };
-  await Promise.all([worker(), worker(), worker()]);
+  await Promise.all([worker(), worker()]);
   if (failed) setTimeout(() => keepAll(all), 60000);
 }
-if (location.protocol === "https:") setTimeout(() => keepAll(navigator.standalone || matchMedia("(display-mode: standalone)").matches), 2500);
+if (location.protocol === "https:") setTimeout(() => keepAll(navigator.standalone || matchMedia("(display-mode: standalone)").matches), 6000);
 </script>
 </body>
 </html>

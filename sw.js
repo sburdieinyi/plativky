@@ -1,6 +1,6 @@
 /* Платівки, offline. Pages and data: fresh from the network when there is one, the kept copy otherwise.
    Covers and sound never change under the same name, so the kept copy always wins. */
-const CACHE = "plativky-1";
+const CACHE = "plativky-1", loading = new Map();
 self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("activate", e => e.waitUntil(
   caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith("plativky-") && k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())));
@@ -15,9 +15,9 @@ async function answer(req, u) {
   const cache = await caches.open(CACHE), key = u.origin + u.pathname;
   if (/\/(art|audio)\//.test(u.pathname)) {
     let res = await cache.match(key);
-    if (!res) {
-      res = await fetch(key);
-      if (res.status === 200) cache.put(key, res.clone());
+    if (!res) {                                   // Safari asks for one sound several times at once: one download serves them all
+      if (!loading.has(key)) loading.set(key, fetch(key).then(async r => { if (r.status === 200) await cache.put(key, r.clone()); return r; }).finally(() => loading.delete(key)));
+      res = (await loading.get(key)).clone();
     }
     return ranged(req, res);
   }
